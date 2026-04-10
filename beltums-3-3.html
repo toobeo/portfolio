@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beltums — Каталог</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#111118;color:white;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+.page{max-width:430px;margin:0 auto;padding-bottom:60px;}
+.header{padding:48px 24px 0;}
+.logo-img{width:140px;height:auto;border-radius:10px;margin-bottom:20px;display:block;}
+.greeting{font-size:24px;font-weight:700;margin-bottom:4px;}
+.subtitle{font-size:13px;color:rgba(255,255,255,0.38);margin-bottom:20px;}
+.search-row{display:flex;gap:10px;margin-bottom:24px;}
+.search-box{flex:1;display:flex;align-items:center;background:#1e1e2a;border-radius:14px;padding:0 14px;height:46px;gap:10px;border:1px solid rgba(255,255,255,0.06);}
+.search-box svg{opacity:0.4;flex-shrink:0;}
+.search-box input{flex:1;border:none;outline:none;background:transparent;color:white;font-size:14px;font-family:inherit;}
+.search-box input::placeholder{color:rgba(255,255,255,0.25);}
+.search-clear{background:none;border:none;color:rgba(255,255,255,0.3);font-size:18px;cursor:pointer;padding:0 2px;display:none;line-height:1;}
+.filter-icon-btn{width:46px;height:46px;border-radius:14px;background:#7b2fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.section-header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;margin-bottom:12px;}
+.section-title{font-size:16px;font-weight:700;}
+.reset-btn{font-size:12px;color:rgba(255,255,255,0.3);background:none;border:none;font-family:inherit;cursor:pointer;}
+.cat-bar{display:flex;gap:7px;padding:0 24px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.cat-bar::-webkit-scrollbar{display:none;}
+.cat-btn{flex-shrink:0;height:38px;padding:0 15px;border-radius:12px;border:none;background:#1e1e2a;color:rgba(255,255,255,0.5);font-size:13px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:inherit;white-space:nowrap;}
+.cat-btn.active{background:#7b2fff;color:#fff;}
+.sub-bar{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0 24px;margin-bottom:20px;min-height:32px;-webkit-overflow-scrolling:touch;}
+.sub-bar::-webkit-scrollbar{display:none;}
+.sub-pill{flex-shrink:0;height:32px;padding:0 13px;border-radius:16px;border:1.5px solid rgba(255,255,255,0.1);background:transparent;color:rgba(255,255,255,0.4);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s;white-space:nowrap;font-family:inherit;}
+.sub-pill.active{background:#fff;border-color:#fff;color:#111118;font-weight:700;}
+.sub-pill:hover:not(.active){border-color:rgba(255,255,255,0.28);color:rgba(255,255,255,0.7);}
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:0 24px;}
+.card{border-radius:16px;overflow:hidden;cursor:pointer;background:#1e1e2a;transition:transform 0.13s;}
+.card:active{transform:scale(0.97);}
+.card-bg{width:100%;aspect-ratio:1/0.85;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.card-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.card-icon-wrap{display:flex;align-items:center;justify-content:center;position:relative;z-index:1;}
+.card-icon-wrap svg{width:64px;height:64px;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));}
+.card-foot{padding:9px 10px 11px;background:#16161f;}
+.card-sub{font-size:10px;color:rgba(255,255,255,0.3);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-name{font-size:12px;font-weight:600;color:#fff;line-height:1.25;margin-bottom:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.card-price{font-size:13px;font-weight:700;color:#f0c93a;}
+.card-power{font-size:10px;color:rgba(255,255,255,0.38);background:rgba(255,255,255,0.07);padding:2px 6px;border-radius:7px;}
+.cct-row{display:flex;gap:4px;flex-wrap:wrap;}
+.cct-badge{font-size:10px;font-weight:500;}
+.empty{grid-column:1/-1;text-align:center;padding:50px 0;color:rgba(255,255,255,0.18);font-size:14px;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:flex-end;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:#1a1a26;border-radius:24px 24px 0 0;width:100%;max-height:88vh;overflow-y:auto;animation:slideUp 0.28s ease;position:relative;}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;background:rgba(255,255,255,0.15);border-radius:2px;margin:12px auto 0;}
+.modal-img-wrap{width:100%;aspect-ratio:1/0.65;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:16px;position:relative;}
+.modal-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.modal-img-wrap svg{width:80px;height:80px;opacity:0.2;position:relative;z-index:1;}
+.modal-body{padding:20px 20px 32px;}
+.modal-cat{font-size:11px;font-weight:600;color:#7b2fff;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.modal-name{font-size:19px;font-weight:700;line-height:1.25;margin-bottom:14px;}
+.modal-price{font-size:28px;font-weight:800;color:#f0c93a;margin-bottom:20px;}
+.modal-specs{list-style:none;border:1px solid rgba(255,255,255,0.08);border-radius:14px;overflow:hidden;}
+.modal-specs li{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.06);}
+.modal-specs li:last-child{border-bottom:none;}
+.spec-key{color:rgba(255,255,255,0.45);}
+.spec-val{font-weight:600;color:#fff;text-align:right;max-width:58%;}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,0.1);color:white;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10;}
+.photo-bar{display:flex;gap:8px;margin-top:16px;}
+.btn-add-photo{flex:1;height:44px;border-radius:12px;border:1.5px dashed rgba(255,255,255,0.2);background:transparent;color:rgba(255,255,255,0.5);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:inherit;}
+.btn-add-photo:hover{border-color:#7b2fff;color:#7b2fff;background:rgba(123,47,255,0.08);}
+.btn-del-photo{height:44px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,80,80,0.25);background:transparent;color:rgba(255,100,100,0.6);font-size:13px;cursor:pointer;transition:all 0.15s;font-family:inherit;display:none;}
+.btn-del-photo:hover{border-color:#ff5050;color:#ff5050;background:rgba(255,80,80,0.08);}
+.btn-del-photo.visible{display:block;}
+.modal-img-saved{position:absolute;top:8px;left:8px;background:rgba(123,47,255,0.85);color:white;font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;letter-spacing:0.5px;z-index:2;}
+/* АДАПТИВНОСТЬ */
+@media(max-width:360px){.header{padding:32px 16px 0;}.cards-grid{padding:0 16px;gap:9px;}.cat-bar,.sub-bar,.section-header{padding-left:16px;padding-right:16px;}.greeting{font-size:20px;}}
+@media(min-width:600px){.page{max-width:640px;}.cards-grid{grid-template-columns:repeat(3,1fr);}.modal{max-width:500px;margin:0 auto;border-radius:24px;}}
+@media(min-width:1024px){.page{max-width:1100px;}.cards-grid{grid-template-columns:repeat(4,1fr);}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <img src="logo.png" alt="Beltums" class="logo-img" onerror="this.style.display='none'">
+    <div class="greeting">Каталог товаров</div>
+    <div class="subtitle">Beltums · 300+ позиций</div>
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="15" height="15" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Поиск по названию, мощности, CCT...">
+        <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
+      </div>
+      <button class="filter-icon-btn" onclick="resetAll()">
+        <svg width="17" height="17" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="11" y1="18" x2="13" y2="18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="section-header">
+    <span class="section-title">Каталог</span>
+    <button class="reset-btn" onclick="resetAll()">Сбросить</button>
+  </div>
+  <div class="cat-bar">
+    <button class="cat-btn active" data-cat="Все">Все</button>
+    <button class="cat-btn" data-cat="Лампы">Лампы</button>
+    <button class="cat-btn" data-cat="Прожектора">Прожектора</button>
+    <button class="cat-btn" data-cat="Светильники">Светильники</button>
+    <button class="cat-btn" data-cat="Споты">Споты</button>
+    <button class="cat-btn" data-cat="Магнитный">Магнитный</button>
+    <button class="cat-btn" data-cat="Ленты">Ленты</button>
+    <button class="cat-btn" data-cat="Модули">Модули</button>
+    <button class="cat-btn" data-cat="Офис. люстра">Офис. люстра</button>
+    <button class="cat-btn" data-cat="Расходники">Расходники</button>
+    <button class="cat-btn" data-cat="Другое">Другое</button>
+  </div>
+  <div class="sub-bar" id="subBar"></div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО -->
+<input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhotoUpload(event)">
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img-wrap" id="modalImg"></div>
+    <div class="modal-body">
+      <div class="modal-cat" id="modalCat"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-price" id="modalPrice"></div>
+      <div class="photo-bar">
+        <button class="btn-add-photo" id="btnAddPhoto" onclick="document.getElementById('photoInput').click()">
+          + Добавить фото
+        </button>
+        <button class="btn-del-photo" id="btnDelPhoto" onclick="deletePhoto()">
+          Удалить фото
+        </button>
+      </div>
+      <ul class="modal-specs" id="modalSpecs"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── SVG ИКОНКИ ───────────────────────────────────────────
+const SVG = {
+  bulb:    (c)=>`<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="26" r="13" fill="${c}" opacity=".9"/><path d="M26 39h12M28 44h8M30 49h4" stroke="${c}" stroke-width="3" stroke-linecap="round"/><line x1="32" y1="11" x2="32" y2="8" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/><line x1="20" y1="15" x2="18" y2="13" stroke="${c}" stroke-width="2" stroke-linecap="round"/><line x1="44" y1="15" x2="46" y2="13" stroke="${c}" stroke-width="2" stroke-linecap="round"/><line x1="14" y1="26" x2="11" y2="26" stroke="${c}" stroke-width="2" stroke-linecap="round"/><line x1="50" y1="26" x2="53" y2="26" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bolt:    (c)=>`<svg viewBox="0 0 64 64"><path d="M36 8L20 34h14L28 56l16-26H30L36 8Z" fill="${c}" opacity=".9"/></svg>`,
+  flame:   (c)=>`<svg viewBox="0 0 64 64"><path d="M32 8c0 0-14 16-14 28a14 14 0 0 0 28 0c0-8-6-14-6-14s0 10-8 10c-4 0-6-4-6-6 0-4 6-18 6-18Z" fill="${c}" opacity=".9"/></svg>`,
+  battery: (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="22" width="44" height="20" rx="4" stroke="${c}" stroke-width="3"/><rect x="52" y="29" width="5" height="6" rx="1" fill="${c}"/><rect x="14" y="28" width="22" height="8" rx="2" fill="${c}"/></svg>`,
+  sun:     (c)=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="10" fill="${c}" opacity=".95"/><g stroke="${c}" stroke-width="3" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="14"/><line x1="32" y1="50" x2="32" y2="56"/><line x1="8" y1="32" x2="14" y2="32"/><line x1="50" y1="32" x2="56" y2="32"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="44" y1="44" x2="48" y2="48"/><line x1="48" y1="16" x2="44" y2="20"/><line x1="20" y1="44" x2="16" y2="48"/></g></svg>`,
+  flood:   (c)=>`<svg viewBox="0 0 64 64"><path d="M32 10L10 50h44Z" fill="${c}" opacity=".8"/><rect x="22" y="50" width="20" height="5" rx="2" fill="${c}"/><line x1="32" y1="10" x2="32" y2="5" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  spot:    (c)=>`<svg viewBox="0 0 64 64"><circle cx="32" cy="28" r="10" fill="${c}" opacity=".9"/><path d="M20 48 Q32 36 44 48" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/><line x1="32" y1="8" x2="32" y2="4" stroke="${c}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  panel:   (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="16" width="48" height="32" rx="5" fill="${c}" opacity=".8"/><line x1="8" y1="32" x2="56" y2="32" stroke="rgba(0,0,0,.3)" stroke-width="2"/><line x1="27" y1="16" x2="27" y2="48" stroke="rgba(0,0,0,.3)" stroke-width="2"/><line x1="37" y1="16" x2="37" y2="48" stroke="rgba(0,0,0,.3)" stroke-width="2"/></svg>`,
+  strip:   (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="26" width="52" height="12" rx="6" fill="${c}" opacity=".8"/><circle cx="18" cy="32" r="3" fill="white" opacity=".7"/><circle cx="32" cy="32" r="3" fill="white" opacity=".7"/><circle cx="46" cy="32" r="3" fill="white" opacity=".7"/></svg>`,
+  rainbow: (c)=>`<svg viewBox="0 0 64 64" fill="none"><path d="M8 44 Q8 16 32 16 Q56 16 56 44" stroke="#ff6666" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M14 44 Q14 22 32 22 Q50 22 50 44" stroke="#ffaa44" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 44 Q20 28 32 28 Q44 28 44 44" stroke="#44ddff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  magnet:  (c)=>`<svg viewBox="0 0 64 64" fill="none"><path d="M12 16v18a20 20 0 0 0 40 0V16" stroke="${c}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="8" y="8" width="12" height="12" rx="2" fill="${c}"/><rect x="44" y="8" width="12" height="12" rx="2" fill="${c}"/></svg>`,
+  chip:    (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="18" y="18" width="28" height="28" rx="4" fill="${c}" opacity=".85"/><g stroke="${c}" stroke-width="2.5" stroke-linecap="round"><line x1="24" y1="18" x2="24" y2="10"/><line x1="32" y1="18" x2="32" y2="10"/><line x1="40" y1="18" x2="40" y2="10"/><line x1="24" y1="46" x2="24" y2="54"/><line x1="32" y1="46" x2="32" y2="54"/><line x1="40" y1="46" x2="40" y2="54"/><line x1="18" y1="24" x2="10" y2="24"/><line x1="18" y1="40" x2="10" y2="40"/><line x1="46" y1="24" x2="54" y2="24"/><line x1="46" y1="40" x2="54" y2="40"/></g></svg>`,
+  plug:    (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="22" y="8" width="4" height="14" rx="2" fill="${c}"/><rect x="38" y="8" width="4" height="14" rx="2" fill="${c}"/><path d="M16 20h32v8a16 16 0 0 1-32 0v-8Z" fill="${c}" opacity=".85"/><line x1="32" y1="44" x2="32" y2="56" stroke="${c}" stroke-width="4" stroke-linecap="round"/></svg>`,
+  ruler:   (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="6" y="24" width="52" height="16" rx="4" fill="${c}" opacity=".8"/><g stroke="rgba(0,0,0,.4)" stroke-width="1.5" stroke-linecap="round"><line x1="16" y1="24" x2="16" y2="32"/><line x1="24" y1="24" x2="24" y2="30"/><line x1="32" y1="24" x2="32" y2="32"/><line x1="40" y1="24" x2="40" y2="30"/><line x1="48" y1="24" x2="48" y2="32"/></g></svg>`,
+  sensor:  (c)=>`<svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="8" fill="${c}" opacity=".9"/><circle cx="32" cy="32" r="16" stroke="${c}" stroke-width="2.5" opacity=".5"/><circle cx="32" cy="32" r="24" stroke="${c}" stroke-width="2" opacity=".25"/></svg>`,
+  box:     (c)=>`<svg viewBox="0 0 64 64" fill="none"><path d="M32 8L8 20v24l24 12 24-12V20L32 8Z" fill="${c}" opacity=".7"/><path d="M32 8v36M8 20l24 12 24-12" stroke="rgba(0,0,0,.3)" stroke-width="2"/></svg>`,
+  toggle:  (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="20" width="48" height="24" rx="12" fill="${c}" opacity=".85"/><circle cx="44" cy="32" r="9" fill="white" opacity=".9"/></svg>`,
+  solar:   (c)=>`<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="12" width="48" height="30" rx="4" fill="${c}" opacity=".8"/><g stroke="rgba(0,0,0,.25)" stroke-width="1.5"><line x1="8" y1="27" x2="56" y2="27"/><line x1="24" y1="12" x2="24" y2="42"/><line x1="40" y1="12" x2="40" y2="42"/></g><rect x="26" y="42" width="12" height="10" rx="2" fill="${c}"/></svg>`,
+  house:   (c)=>`<svg viewBox="0 0 64 64" fill="none"><path d="M32 8L8 28h8v28h16V40h8v16h8V28h8L32 8Z" fill="${c}" opacity=".85"/></svg>`,
+  gem:     (c)=>`<svg viewBox="0 0 64 64" fill="none"><path d="M20 12h24l12 16-24 24L8 28Z" fill="${c}" opacity=".8"/><path d="M8 28h48M20 12l-12 16M44 12l12 16M32 56L8 28M32 56l24-28" stroke="rgba(0,0,0,.2)" stroke-width="1.5"/></svg>`,
+};
+
+// Маппинг подкатегорий → иконка + цвет
+const SUB_ICONS = {
+  "Тип А":["bulb","#f0e68c"],"Тип А эконом":["bulb","#c8d870"],
+  "Тип Т":["bolt","#ffe066"],"Тип Т эконом":["bolt","#d4c050"],
+  "Пуля свеча":["flame","#ffb347"],"Батарейная":["battery","#98e098"],
+  "T100":["bolt","#f0c93a"],"Кукуруза":["sun","#ffd700"],
+  "Прожектор":["flood","#8be0ff"],"Прожектор COB":["flood","#60cfff"],
+  "Бат. прожектор":["flood","#ff9090"],"Бат. лампа":["battery","#90ff90"],
+  "Солн. фонарь":["solar","#ffd966"],"Солн. инт.":["sun","#ffb347"],
+  "Солн. инт. 2":["sun","#ffa020"],"Солн. раздельный":["solar","#f0c060"],
+  "Светодиод":["spot","#c8b8ff"],"Квадр. 1.2м":["panel","#80c8ff"],
+  "Квадр. 0.6м":["panel","#60b8f0"],"Квадр. 0.9м":["panel","#70c0f8"],
+  "Круглый внутр.":["spot","#98d8ff"],"Квадр. внутр.":["panel","#78c8ff"],
+  "Круглый наружн.":["spot","#60b0f0"],"Квадр. наружн.":["panel","#50a8e8"],
+  "Панель LED":["panel","#a0d0ff"],"Лампа св.":["sun","#ffe066"],
+  "Рейковый":["ruler","#c0c0ff"],"Баня овал":["bulb","#ffd080"],
+  "Светильник ов.":["bulb","#ffb060"],"Потол. овал":["panel","#b0d8ff"],
+  "Потол. квадр.":["panel","#90c8ff"],"Потол. 3CCT":["toggle","#d0b8ff"],
+  "Акриловый":["gem","#c0f0ff"],"Потол. датчик":["sensor","#98ff98"],
+  "Спот квадр.":["spot","#ffd080"],"Спот кругл.":["spot","#ffe0a0"],
+  "Спот наружн.":["spot","#d0ff90"],
+  "Широкопол.":["magnet","#ff9090"],"Решётч.":["panel","#ff8080"],
+  "Складной":["chip","#ff7070"],
+  "Лента 24V":["strip","#80ffcc"],"Лента 220V":["strip","#80f0ff"],
+  "Лента RGB":["rainbow","#ff80ff"],"Лента IP65":["strip","#60d0ff"],
+  "Модуль TSL":["chip","#98e0ff"],"Модуль HK":["chip","#80d0ff"],
+  "Модуль FX":["chip","#70c8ff"],
+  "Офис. люстра":["panel","#c0d8ff"],
+  "Адаптер":["plug","#d0d0d0"],"Датчик":["sensor","#98ff98"],
+  "Основание E27":["plug","#c8c8c8"],"Клеммы":["bolt","#ff9090"],
+  "Блок питания CJ":["battery","#90c8ff"],"Блок питания CX":["bolt","#60b8ff"],
+  "GX53":["spot","#e0e0ff"],"Рейка":["ruler","#c0c0c0"],
+  "Угловой модуль":["ruler","#b0b0b0"],"Профиль 1707н":["ruler","#c8ffc8"],
+  "Профиль 1707в":["ruler","#b8f0b8"],"Профиль 1715":["ruler","#c0ffc0"],
+  "Профиль 1716":["ruler","#b0ffb0"],"Выключатель ленты":["toggle","#f0c93a"],
+  "Штанга":["ruler","#d0d0d0"],
+  "Солн. домовой":["house","#ffd966"],"Другое":["box","#c0c0c0"],
+};
+
+function getIconHTML(sub) {
+  const s = SUB_ICONS[sub] || ["box","#888888"];
+  const svgFn = SVG[s[0]];
+  if (!svgFn) return "";
+  return `<div class="card-icon-wrap">${svgFn(s[1])}</div>`;
+}
+
+const COLORS = {
+  "Тип А":["#2d1480","#5530b0"],"Тип А эконом":["#102060","#1e40a0"],
+  "Тип Т":["#0a2a5a","#184888"],"Тип Т эконом":["#081830","#103060"],
+  "Пуля свеча":["#5a1060","#901890"],"Батарейная":["#0a4020","#186040"],
+  "T100":["#4a1800","#803020"],"Кукуруза":["#303000","#606010"],
+  "Прожектор":["#200a40","#500a90"],"Прожектор COB":["#0a1a40","#102870"],
+  "Бат. прожектор":["#300a1a","#601030"],"Бат. лампа":["#0a2a10","#185020"],
+  "Солн. фонарь":["#1a1a00","#403800"],"Солн. инт.":["#0a2010","#204010"],
+  "Солн. инт. 2":["#102010","#203020"],"Солн. раздельный":["#201000","#402010"],
+  "Светодиод":["#1a0a40","#380870"],"Квадр. 1.2м":["#0a1a30","#183060"],
+  "Квадр. 0.6м":["#0a1020","#101840"],"Квадр. 0.9м":["#101a28","#182038"],
+  "Круглый внутр.":["#0a2030","#185050"],"Квадр. внутр.":["#0a1830","#183050"],
+  "Круглый наружн.":["#102028","#204040"],"Квадр. наружн.":["#0a1828","#183848"],
+  "Панель LED":["#1a0a28","#381858"],"Лампа св.":["#280a10","#501020"],
+  "Спот квадр.":["#1a1808","#383010"],"Спот кругл.":["#181a08","#303208"],
+  "Спот наружн.":["#0a1818","#183030"],
+  "Широкопол.":["#0a1a30","#182848"],"Решётч.":["#0a2018","#183828"],
+  "Складной":["#1a0a28","#301848"],
+  "Рейковый":["#200818","#401030"],"Баня овал":["#1a1008","#382010"],
+  "Светильник ов.":["#200a10","#401828"],"Потол. овал":["#0a0a20","#181838"],
+  "Потол. квадр.":["#0a1020","#183040"],"Потол. 3CCT":["#1a0818","#381030"],
+  "Акриловый":["#080a1a","#181838"],"Потол. датчик":["#0a2010","#183820"],
+  "Модуль TSL":["#0a1a18","#183028"],"Модуль HK":["#080a18","#181830"],
+  "Модуль FX":["#100818","#201030"],
+  "Офис. люстра":["#101018","#202028"],
+  "Лента 24V":["#0a1828","#183050"],"Лента 220V":["#081820","#183040"],
+  "Лента RGB":["#1a0818","#381030"],"Лента IP65":["#081818","#183028"],
+  "Солн. домовой":["#181408","#302808"],
+  "Адаптер":["#1a2a3a","#2a4a5a"],"Датчик":["#1a3020","#2a5030"],
+  "Основание E27":["#2a1a0a","#4a3010"],"Клеммы":["#3a1010","#6a2020"],
+  "Блок питания CJ":["#0a1a3a","#183060"],"Блок питания CX":["#0a2030","#185050"],
+  "GX53":["#2a0a3a","#501870"],"Рейка":["#181818","#303030"],
+  "Угловой модуль":["#181818","#383838"],"Профиль 1707н":["#0a2a1a","#185030"],
+  "Профиль 1707в":["#0a1a2a","#183048"],"Профиль 1715":["#1a0a2a","#381858"],
+  "Профиль 1716":["#2a1a0a","#503020"],"Выключатель ленты":["#2a1a00","#504010"],
+  "Штанга":["#101018","#202030"],"Другое":["#181820","#282838"],
+};
+
+const SUBS = {
+  "Лампы":       ["Все","Тип А","Тип А эконом","Тип Т","Тип Т эконом","Пуля свеча","Батарейная","T100","Кукуруза"],
+  "Прожектора":  ["Все","Прожектор","Прожектор COB","Бат. прожектор","Бат. лампа","Солн. фонарь","Солн. инт.","Солн. инт. 2","Солн. раздельный"],
+  "Светильники": ["Все","Светодиод","Квадр. 1.2м","Квадр. 0.6м","Квадр. 0.9м","Круглый внутр.","Квадр. внутр.","Круглый наружн.","Квадр. наружн.","Панель LED","Лампа св.","Рейковый","Баня овал","Светильник ов.","Потол. овал","Потол. квадр.","Потол. 3CCT","Акриловый","Потол. датчик"],
+  "Споты":       ["Все","Спот квадр.","Спот кругл.","Спот наружн."],
+  "Магнитный":   ["Все","Широкопол.","Решётч.","Складной"],
+  "Ленты":       ["Все","Лента 24V","Лента 220V","Лента RGB","Лента IP65"],
+  "Модули":      ["Все","Модуль TSL","Модуль HK","Модуль FX"],
+  "Офис. люстра":["Все","Офис. люстра"],
+  "Расходники":  ["Все","Адаптер","Датчик","Основание E27","Клеммы","Блок питания CJ","Блок питания CX","GX53","Рейка","Угловой модуль","Профиль 1707н","Профиль 1707в","Профиль 1715","Профиль 1716","Выключатель ленты","Штанга"],
+  "Другое":      ["Все"],
+  "Все":         [],
+};
+
+const P=(id,cat,sub,name,fullName,price,power,cct,specs)=>({id,cat,sub,name,fullName,price,power,cct,specs});
+
+const PRODUCTS=[
+// ── ЛАМПЫ ───────────────────────────────────────────────────────────────────
+P(1,"Лампы","Тип А","Тип А 5W","LED лампа типа А 5W 6500K",0.38,"5W","6500K",[["Цоколь","E27"],["Мощность","5W"],["CCT","6500K"]]),
+P(2,"Лампы","Тип А","Тип А 7W","LED лампа типа А 7W 6500K",0.42,"7W","6500K",[["Цоколь","E27"],["Мощность","7W"],["CCT","6500K"]]),
+P(3,"Лампы","Тип А","Тип А 9W","LED лампа типа А 9W 6500K",0.60,"9W","6500K",[["Цоколь","E27"],["Мощность","9W"],["CCT","6500K"]]),
+P(4,"Лампы","Тип А","Тип А 12W","LED лампа типа А 12W 6500K",0.70,"12W","6500K",[["Цоколь","E27"],["Мощность","12W"],["CCT","6500K"]]),
+P(5,"Лампы","Тип А","Тип А 15W","LED лампа типа А 15W 6500K",0.80,"15W","6500K",[["Цоколь","E27"],["Мощность","15W"],["CCT","6500K"]]),
+P(6,"Лампы","Тип А","Тип А 18W","LED лампа типа А 18W 6500K",1.00,"18W","6500K",[["Цоколь","E27"],["Мощность","18W"],["CCT","6500K"]]),
+P(7,"Лампы","Тип А эконом","Тип А эк. 5W","LED лампа типа А эконом 5W 7000K",0.38,"5W","7000K",[["Тип","Эконом"],["Мощность","5W"],["CCT","7000K"]]),
+P(8,"Лампы","Тип А эконом","Тип А эк. 7W","LED лампа типа А эконом 7W 7000K",0.42,"7W","7000K",[["Тип","Эконом"],["Мощность","7W"],["CCT","7000K"]]),
+P(9,"Лампы","Тип А эконом","Тип А эк. 9W","LED лампа типа А эконом 9W 7000K",0.45,"9W","7000K",[["Тип","Эконом"],["Мощность","9W"],["CCT","7000K"]]),
+P(10,"Лампы","Тип А эконом","Тип А эк. 13W","LED лампа типа А эконом 13W 7000K",0.53,"13W","7000K",[["Тип","Эконом"],["Мощность","13W"],["CCT","7000K"]]),
+P(11,"Лампы","Тип А эконом","Тип А эк. 15W","LED лампа типа А эконом 15W 7000K",0.65,"15W","7000K",[["Тип","Эконом"],["Мощность","15W"],["CCT","7000K"]]),
+P(12,"Лампы","Тип А эконом","Тип А эк. 17W","LED лампа типа А эконом 17W 7000K",0.84,"17W","7000K",[["Тип","Эконом"],["Мощность","17W"],["CCT","7000K"]]),
+P(13,"Лампы","Тип А эконом","Тип А эк. 22W","LED лампа типа А эконом 22W 7000K",1.10,"22W","7000K",[["Тип","Эконом"],["Мощность","22W"],["CCT","7000K"]]),
+P(14,"Лампы","Тип Т","Тип Т 20W","LED лампа типа Т 20W 6500K",1.00,"20W","6500K",[["Мощность","20W"],["CCT","6500K"]]),
+P(15,"Лампы","Тип Т","Тип Т 30W","LED лампа типа Т 30W 6500K",1.60,"30W","6500K",[["Мощность","30W"],["CCT","6500K"]]),
+P(16,"Лампы","Тип Т","Тип Т 40W","LED лампа типа Т 40W 6500K",2.30,"40W","6500K",[["Мощность","40W"],["CCT","6500K"]]),
+P(17,"Лампы","Тип Т","Тип Т 50W","LED лампа типа Т 50W 6500K",2.70,"50W","6500K",[["Мощность","50W"],["CCT","6500K"]]),
+P(18,"Лампы","Тип Т","Тип Т 60W","LED лампа типа Т 60W 6500K",3.40,"60W","6500K",[["Мощность","60W"],["CCT","6500K"]]),
+P(19,"Лампы","Тип Т","Тип Т 80W","LED лампа типа Т 80W 6500K",4.00,"80W","6500K",[["Мощность","80W"],["CCT","6500K"]]),
+P(20,"Лампы","Тип Т","Тип Т 100W","LED лампа типа Т 100W 6500K",5.75,"100W","6500K",[["Мощность","100W"],["CCT","6500K"]]),
+P(21,"Лампы","Тип Т","Тип Т 150W","LED лампа типа Т 150W 6500K",7.50,"150W","6500K",[["Мощность","150W"],["CCT","6500K"]]),
+P(22,"Лампы","Тип Т эконом","Тип Т эк. 20W","LED лампа типа Т эконом 20W 7000K",0.86,"20W","7000K",[["Тип","Эконом"],["Мощность","20W"],["CCT","7000K"]]),
+P(23,"Лампы","Тип Т эконом","Тип Т эк. 30W","LED лампа типа Т эконом 30W 7000K",1.23,"30W","7000K",[["Тип","Эконом"],["Мощность","30W"],["CCT","7000K"]]),
+P(24,"Лампы","Тип Т эконом","Тип Т эк. 40W","LED лампа типа Т эконом 40W 7000K",1.46,"40W","7000K",[["Тип","Эконом"],["Мощность","40W"],["CCT","7000K"]]),
+P(25,"Лампы","Тип Т эконом","Тип Т эк. 50W","LED лампа типа Т эконом 50W 7000K",2.14,"50W","7000K",[["Тип","Эконом"],["Мощность","50W"],["CCT","7000K"]]),
+P(26,"Лампы","Тип Т эконом","Тип Т эк. 60W","LED лампа типа Т эконом 60W 7000K",2.84,"60W","7000K",[["Тип","Эконом"],["Мощность","60W"],["CCT","7000K"]]),
+P(27,"Лампы","Пуля свеча","Пуля свеча 10W","LED пуля свеча 10W 3000K",0.40,"10W","3000K",[["Форма","Пуля/свеча"],["Мощность","10W"],["CCT","3000K (тёплый)"]]),
+P(28,"Лампы","Пуля свеча","Пуля свеча 12W","LED пуля свеча 12W 6500K",0.40,"12W","6500K",[["Форма","Пуля/свеча"],["Мощность","12W"],["CCT","6500K"]]),
+P(29,"Лампы","Батарейная","Батарейная 7W","LED батарейная лампочка 7W 7000K",0.92,"7W","7000K",[["Тип","Батарейная"],["Мощность","7W"],["CCT","7000K"]]),
+P(30,"Лампы","Батарейная","Батарейная 9W","LED батарейная лампочка 9W 7000K",0.98,"9W","7000K",[["Тип","Батарейная"],["Мощность","9W"],["CCT","7000K"]]),
+P(31,"Лампы","Батарейная","Батарейная 12W","LED батарейная лампочка 12W 7000K",1.20,"12W","7000K",[["Тип","Батарейная"],["Мощность","12W"],["CCT","7000K"]]),
+P(32,"Лампы","Батарейная","Батарейная 15W","LED батарейная лампочка 15W 7000K",1.45,"15W","7000K",[["Тип","Батарейная"],["Мощность","15W"],["CCT","7000K"]]),
+P(33,"Лампы","T100","T100 30W","LED батарейная T100 30W 6500K",1.80,"30W","6500K",[["Модель","T100"],["Мощность","30W"],["CCT","6500K"]]),
+P(34,"Лампы","T100","T100 40W","LED батарейная T100 40W 6500K",2.40,"40W","6500K",[["Модель","T100"],["Мощность","40W"],["CCT","6500K"]]),
+P(35,"Лампы","Кукуруза","Кукуруза 12W","Светодиодная лампочка кукуруза 12W",0.50,"12W","6500K+3000K+4000K",[["Форма","Кукуруза"],["Мощность","12W"],["Режимы","6500K / 3000K / 4000K"]]),
+P(36,"Лампы","Кукуруза","Кукуруза 16W","Светодиодная лампочка кукуруза 16W",0.60,"16W","6500K+3000K+4000K",[["Форма","Кукуруза"],["Мощность","16W"],["Режимы","6500K / 3000K / 4000K"]]),
+// ── ПРОЖЕКТОРА ──────────────────────────────────────────────────────────────
+P(37,"Прожектора","Бат. прожектор","Бат. прожектор 200W","LED батарейный прожектор 200W",6.40,"200W","Multi",[["Тип","Батарейный"],["Мощность","200W"],["Режимы","Белый / Тёплый / Красно-синий"]]),
+P(38,"Прожектора","Бат. лампа","Бат. лампа 50W","LED батарейная лампочка 50W",4.00,"50W","White",[["Тип","Батарейная лампа"],["Мощность","50W"]]),
+P(39,"Прожектора","Бат. лампа","Бат. лампа 60W","LED батарейная лампочка 60W",4.80,"60W","White",[["Тип","Батарейная лампа"],["Мощность","60W"]]),
+P(40,"Прожектора","Прожектор","Прожектор 30W","LED прожектор 30W 6500K",2.30,"30W","6500K",[["IP","IP65"],["Мощность","30W"],["CCT","6500K"]]),
+P(41,"Прожектора","Прожектор","Прожектор 50W","LED прожектор 50W 6500K",2.50,"50W","6500K",[["IP","IP65"],["Мощность","50W"],["CCT","6500K"]]),
+P(42,"Прожектора","Прожектор","Прожектор 100W","LED прожектор 100W 6500K",4.70,"100W","6500K",[["IP","IP65"],["Мощность","100W"],["CCT","6500K"]]),
+P(43,"Прожектора","Прожектор","Прожектор 200W","LED прожектор 200W 6500K",8.00,"200W","6500K",[["IP","IP65"],["Мощность","200W"],["CCT","6500K"]]),
+P(44,"Прожектора","Прожектор","Прожектор 300W","LED прожектор 300W 6500K",15.00,"300W","6500K",[["IP","IP65"],["Мощность","300W"],["CCT","6500K"]]),
+P(45,"Прожектора","Прожектор","Прожектор 500W","LED прожектор 500W 6500K",18.50,"500W","6500K",[["IP","IP65"],["Мощность","500W"],["CCT","6500K"]]),
+P(46,"Прожектора","Прожектор COB","COB 50W","LED прожектор COB 50W 6500K",5.80,"50W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","50W"],["CCT","6500K"]]),
+P(47,"Прожектора","Прожектор COB","COB 100W","LED прожектор COB 100W 6500K",11.00,"100W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","100W"],["CCT","6500K"]]),
+P(48,"Прожектора","Прожектор COB","COB 150W","LED прожектор COB 150W 6500K",17.00,"150W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","150W"],["CCT","6500K"]]),
+P(49,"Прожектора","Прожектор COB","COB 200W","LED прожектор COB 200W 6500K",20.70,"200W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","200W"],["CCT","6500K"]]),
+P(50,"Прожектора","Прожектор COB","COB 250W","LED прожектор COB 250W 6500K",22.00,"250W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","250W"],["CCT","6500K"]]),
+P(51,"Прожектора","Прожектор COB","COB 300W","LED прожектор COB 300W 6500K",24.00,"300W","6500K",[["Тип","COB"],["IP","IP65"],["Мощность","300W"],["CCT","6500K"]]),
+P(52,"Прожектора","Солн. фонарь","Солн. фонарь 100W","Солнечный уличный фонарь 100W 6500K",24.00,"100W","6500K",[["Тип","Солнечный уличный"],["Мощность","100W"],["CCT","6500K"]]),
+P(53,"Прожектора","Солн. фонарь","Солн. фонарь 200W","Солнечный уличный фонарь 200W 6500K",26.50,"200W","6500K",[["Тип","Солнечный уличный"],["Мощность","200W"],["CCT","6500K"]]),
+P(54,"Прожектора","Солн. фонарь","Солн. фонарь 300W","Солнечный уличный фонарь 300W 6500K",29.00,"300W","6500K",[["Тип","Солнечный уличный"],["Мощность","300W"],["CCT","6500K"]]),
+P(55,"Прожектора","Солн. инт.","Солн. инт. 100W","Интегрированный солнечный фонарь 100W",11.00,"100W","6500K",[["Тип","Интегрированный"],["Мощность","100W"],["CCT","6500K"]]),
+P(56,"Прожектора","Солн. инт.","Солн. инт. 150W","Интегрированный солнечный фонарь 150W",12.00,"150W","6500K",[["Тип","Интегрированный"],["Мощность","150W"],["CCT","6500K"]]),
+P(57,"Прожектора","Солн. инт.","Солн. инт. 200W","Интегрированный солнечный фонарь 200W",16.50,"200W","6500K",[["Тип","Интегрированный"],["Мощность","200W"],["CCT","6500K"]]),
+P(58,"Прожектора","Солн. инт.","Солн. инт. 300W","Интегрированный солнечный фонарь 300W",23.00,"300W","6500K",[["Тип","Интегрированный"],["Мощность","300W"],["CCT","6500K"]]),
+P(59,"Прожектора","Солн. инт. 2","Солн. инт. 2 200W","Интегрированный солнечный фонарь мод.2 200W",15.00,"200W","6500K",[["Тип","Интегрированный мод.2"],["Мощность","200W"],["CCT","6500K"]]),
+P(60,"Прожектора","Солн. инт. 2","Солн. инт. 2 300W","Интегрированный солнечный фонарь мод.2 300W",19.00,"300W","6500K",[["Тип","Интегрированный мод.2"],["Мощность","300W"],["CCT","6500K"]]),
+P(61,"Прожектора","Солн. инт. 2","Солн. инт. 2 400W","Интегрированный солнечный фонарь мод.2 400W",23.00,"400W","6500K",[["Тип","Интегрированный мод.2"],["Мощность","400W"],["CCT","6500K"]]),
+P(62,"Прожектора","Солн. раздельный","Солн. раздел. 100W","Солнечный раздельный прожектор 100W",14.00,"100W","6500K",[["Тип","Раздельный"],["Мощность","100W"],["CCT","6500K"]]),
+P(63,"Прожектора","Солн. раздельный","Солн. раздел. 200W","Солнечный раздельный прожектор 200W",17.60,"200W","6500K",[["Тип","Раздельный"],["Мощность","200W"],["CCT","6500K"]]),
+P(64,"Прожектора","Солн. раздельный","Солн. раздел. 300W","Солнечный раздельный прожектор 300W",23.50,"300W","6500K",[["Тип","Раздельный"],["Мощность","300W"],["CCT","6500K"]]),
+P(65,"Прожектора","Солн. раздельный","Солн. раздел. 400W","Солнечный раздельный прожектор 400W",28.00,"400W","6500K",[["Тип","Раздельный"],["Мощность","400W"],["CCT","6500K"]]),
+// ── СВЕТИЛЬНИКИ ─────────────────────────────────────────────────────────────
+P(66,"Светильники","Светодиод","Светодиод 9W wh/gd","LED светодиод 9W white gold 3CCT",0.67,"9W","3CCT",[["Корпус","Белый / Золото"],["Мощность","9W"],["Режимы","3CCT"]]),
+P(67,"Светильники","Светодиод","Светодиод 9W bl/gd","LED светодиод 9W black gold 3CCT",0.67,"9W","3CCT",[["Корпус","Чёрный / Золото"],["Мощность","9W"],["Режимы","3CCT"]]),
+P(68,"Светильники","Светодиод","Светодиод 9W wh/sv","LED светодиод 9W white silver 3CCT",0.67,"9W","3CCT",[["Корпус","Белый / Серебро"],["Мощность","9W"],["Режимы","3CCT"]]),
+P(69,"Светильники","Светодиод","Светодиод 9W bl/sv","LED светодиод 9W black silver 3CCT",0.67,"9W","3CCT",[["Корпус","Чёрный / Серебро"],["Мощность","9W"],["Режимы","3CCT"]]),
+P(70,"Светильники","Светодиод","Светодиод 9W bl/bl","LED светодиод 9W black black 3CCT",0.67,"9W","3CCT",[["Корпус","Чёрный / Чёрный"],["Мощность","9W"],["Режимы","3CCT"]]),
+P(71,"Светильники","Светодиод","Светодиод 2.5\" 9W","LED светодиод 2.5\" Pearl Silver & Rose Gold/Silver/Gold/Gunmetal 9W 6000K",2.20,"9W","6000K",[["Диаметр","2.5 дюйма"],["Мощность","9W"],["CCT","6000K"],["Исполнения","Rose Gold / Silver / Gold / Gunmetal"]]),
+P(72,"Светильники","Светодиод","Светодиод 3\" 12W","LED светодиод 3\" Pearl Silver & Rose Gold/Silver/Gold/Gunmetal 12W 6000K",3.00,"12W","6000K",[["Диаметр","3 дюйма"],["Мощность","12W"],["CCT","6000K"],["Исполнения","Rose Gold / Silver / Gold / Gunmetal"]]),
+P(73,"Светильники","Светодиод","Светодиод 1×7W","LED светодиод White/Black 1×7W 3CCT",1.30,"7W","3CCT",[["Модули","1×7W"],["Цвет","White / Black"],["Режимы","3CCT"]]),
+P(74,"Светильники","Светодиод","Светодиод 2×7W","LED светодиод White/Black 2×7W 3CCT",2.70,"14W","3CCT",[["Модули","2×7W (14W)"],["Цвет","White / Black"],["Режимы","3CCT"]]),
+P(75,"Светильники","Светодиод","Светодиод 3×7W","LED светодиод White/Black 3×7W 3CCT",3.50,"21W","3CCT",[["Модули","3×7W (21W)"],["Цвет","White / Black"],["Режимы","3CCT"]]),
+P(76,"Светильники","Квадр. 1.2м","Панель 1.2м 60W","Светодиодная квадратная лампа 1.2м 60W/2P 6500K",1.80,"60W/2P","6500K",[["Длина","1.2м"],["Мощность","60W"],["Пинов","2P"],["CCT","6500K"]]),
+P(77,"Светильники","Квадр. 1.2м","Панель 1.2м 80W","Светодиодная квадратная лампа 1.2м 80W/2P 6500K",1.80,"80W/2P","6500K",[["Длина","1.2м"],["Мощность","80W"],["Пинов","2P"],["CCT","6500K"]]),
+P(78,"Светильники","Квадр. 1.2м","Панель 1.2м 100W","Светодиодная квадратная лампа 1.2м 100W/3P 6500K",2.10,"100W/3P","6500K",[["Длина","1.2м"],["Мощность","100W"],["Пинов","3P"],["CCT","6500K"]]),
+P(79,"Светильники","Квадр. 1.2м","Панель 1.2м 120W","Светодиодная квадратная лампа 1.2м 120W/4P 6500K",3.00,"120W/4P","6500K",[["Длина","1.2м"],["Мощность","120W"],["Пинов","4P"],["CCT","6500K"]]),
+P(80,"Светильники","Квадр. 1.2м","Панель 1.2м 150W","Светодиодная квадратная лампа 1.2м 150W/4P 6500K",3.00,"150W/4P","6500K",[["Длина","1.2м"],["Мощность","150W"],["Пинов","4P"],["CCT","6500K"]]),
+P(81,"Светильники","Квадр. 0.6м","Панель 0.6м 30W","Светодиодная квадратная лампа 0.6м 30W/2P 6500K",1.40,"30W/2P","6500K",[["Длина","0.6м"],["Мощность","30W"],["Пинов","2P"],["CCT","6500K"]]),
+P(82,"Светильники","Квадр. 0.6м","Панель 0.6м 40W","Светодиодная квадратная лампа 0.6м 40W/3P 6500K",1.80,"40W/3P","6500K",[["Длина","0.6м"],["Мощность","40W"],["Пинов","3P"],["CCT","6500K"]]),
+P(83,"Светильники","Квадр. 0.6м","Панель 0.6м 60W","Светодиодная квадратная лампа 0.6м 60W/4P 6500K",2.20,"60W/4P","6500K",[["Длина","0.6м"],["Мощность","60W"],["Пинов","4P"],["CCT","6500K"]]),
+P(84,"Светильники","Квадр. 0.9м","Панель 0.9м 45W","Светодиодная квадратная лампа 0.9м 45W/2P 6500K",1.70,"45W/2P","6500K",[["Длина","0.9м"],["Мощность","45W"],["Пинов","2P"],["CCT","6500K"]]),
+P(85,"Светильники","Квадр. 0.9м","Панель 0.9м 50W","Светодиодная квадратная лампа 0.9м 50W/3P 6500K",2.00,"50W/3P","6500K",[["Длина","0.9м"],["Мощность","50W"],["Пинов","3P"],["CCT","6500K"]]),
+P(86,"Светильники","Квадр. 0.9м","Панель 0.9м 75W","Светодиодная квадратная лампа 0.9м 75W/4P 6500K",2.85,"75W/4P","6500K",[["Длина","0.9м"],["Мощность","75W"],["Пинов","4P"],["CCT","6500K"]]),
+P(87,"Светильники","Круглый внутр.","Безрамн. кругл. 10W","Светодиодный безрамный круглый 10W 6500K внутр.",0.85,"10W","6500K",[["Форма","Круглый"],["Тип","Внутренний"],["Мощность","10W"],["CCT","6500K"]]),
+P(88,"Светильники","Круглый внутр.","Безрамн. кругл. 18W","Светодиодный безрамный круглый 18W 6500K внутр.",1.18,"18W","6500K",[["Форма","Круглый"],["Тип","Внутренний"],["Мощность","18W"],["CCT","6500K"]]),
+P(89,"Светильники","Круглый внутр.","Безрамн. кругл. 24W","Светодиодный безрамный круглый 24W 6500K внутр.",1.60,"24W","6500K",[["Форма","Круглый"],["Тип","Внутренний"],["Мощность","24W"],["CCT","6500K"]]),
+P(90,"Светильники","Круглый внутр.","Безрамн. кругл. 36W","Светодиодный безрамный круглый 36W 6500K внутр.",2.35,"36W","6500K",[["Форма","Круглый"],["Тип","Внутренний"],["Мощность","36W"],["CCT","6500K"]]),
+P(91,"Светильники","Круглый внутр.","Безрамн. кругл. 48W","Светодиодный безрамный круглый 48W 6500K внутр.",4.30,"48W","6500K",[["Форма","Круглый"],["Тип","Внутренний"],["Мощность","48W"],["CCT","6500K"]]),
+P(92,"Светильники","Квадр. внутр.","Бескарк. квадр. 10W","Светодиодный бескаркасный квадратный 10W 6500K",0.90,"10W","6500K",[["Форма","Квадратный"],["Тип","Монтажный"],["Мощность","10W"],["CCT","6500K"]]),
+P(93,"Светильники","Квадр. внутр.","Бескарк. квадр. 18W","Светодиодный бескаркасный квадратный 18W 6500K",1.20,"18W","6500K",[["Форма","Квадратный"],["Тип","Монтажный"],["Мощность","18W"],["CCT","6500K"]]),
+P(94,"Светильники","Квадр. внутр.","Бескарк. квадр. 24W","Светодиодный бескаркасный квадратный 24W 6500K",1.65,"24W","6500K",[["Форма","Квадратный"],["Тип","Монтажный"],["Мощность","24W"],["CCT","6500K"]]),
+P(95,"Светильники","Квадр. внутр.","Бескарк. квадр. 36W","Светодиодный бескаркасный квадратный 36W 6500K",2.40,"36W","6500K",[["Форма","Квадратный"],["Тип","Монтажный"],["Мощность","36W"],["CCT","6500K"]]),
+P(96,"Светильники","Квадр. внутр.","Бескарк. квадр. 48W","Светодиодный бескаркасный квадратный 48W 6500K",4.40,"48W","6500K",[["Форма","Квадратный"],["Тип","Монтажный"],["Мощность","48W"],["CCT","6500K"]]),
+P(97,"Светильники","Круглый наружн.","Нар. кругл. 18W","Светодиодный наружный безрамный круглый 18W 6500K",1.15,"18W","6500K",[["Форма","Круглый"],["Тип","Наружный IP65"],["Мощность","18W"],["CCT","6500K"]]),
+P(98,"Светильники","Круглый наружн.","Нар. кругл. 24W","Светодиодный наружный безрамный круглый 24W 6500K",1.85,"24W","6500K",[["Форма","Круглый"],["Тип","Наружный IP65"],["Мощность","24W"],["CCT","6500K"]]),
+P(99,"Светильники","Круглый наружн.","Нар. кругл. 36W","Светодиодный наружный безрамный круглый 36W 6500K",2.80,"36W","6500K",[["Форма","Круглый"],["Тип","Наружный IP65"],["Мощность","36W"],["CCT","6500K"]]),
+P(100,"Светильники","Круглый наружн.","Нар. кругл. 48W","Светодиодный наружный безрамный круглый 48W 6500K",4.70,"48W","6500K",[["Форма","Круглый"],["Тип","Наружный IP65"],["Мощность","48W"],["CCT","6500K"]]),
+P(101,"Светильники","Квадр. наружн.","Нар. квадр. 18W","Светодиодный наружный безрамный квадратный 18W 6500K",1.20,"18W","6500K",[["Форма","Квадратный"],["Тип","Наружный IP65"],["Мощность","18W"],["CCT","6500K"]]),
+P(102,"Светильники","Квадр. наружн.","Нар. квадр. 24W","Светодиодный наружный безрамный квадратный 24W 6500K",1.90,"24W","6500K",[["Форма","Квадратный"],["Тип","Наружный IP65"],["Мощность","24W"],["CCT","6500K"]]),
+P(103,"Светильники","Квадр. наружн.","Нар. квадр. 36W","Светодиодный наружный безрамный квадратный 36W 6500K",3.00,"36W","6500K",[["Форма","Квадратный"],["Тип","Наружный IP65"],["Мощность","36W"],["CCT","6500K"]]),
+P(104,"Светильники","Квадр. наружн.","Нар. квадр. 48W","Светодиодный наружный безрамный квадратный 48W 6500K",4.80,"48W","6500K",[["Форма","Квадратный"],["Тип","Наружный IP65"],["Мощность","48W"],["CCT","6500K"]]),
+P(105,"Светильники","Панель LED","Панель LED 48W","LED светодиодная панель 48W 6500K",5.00,"48W","6500K",[["Тип","LED панель"],["Мощность","48W"],["CCT","6500K"]]),
+P(106,"Светильники","Панель LED","Панель LED 80W","LED светодиодная панель 80W 6500K",7.00,"80W","6500K",[["Тип","LED панель"],["Мощность","80W"],["CCT","6500K"]]),
+P(107,"Светильники","Лампа св.","Светод. лампа 100W","Светодиодная лампа 100W White",3.65,"100W","White",[["Мощность","100W"],["Цвет","Белый"]]),
+P(108,"Светильники","Лампа св.","Светод. лампа 160W","Светодиодная лампа 160W White",4.50,"160W","White",[["Мощность","160W"],["Цвет","Белый"]]),
+P(109,"Светильники","Лампа св.","Светод. лампа 200W","Светодиодная лампа 200W White",7.00,"200W","White",[["Мощность","200W"],["Цвет","Белый"]]),
+// Рейковые и потолочные светильники
+P(110,"Светильники","Рейковый","Рейковый GD-1114 10W 6000K","Рейковый светильник GD-1114 10W 6000K",3.70,"10W","6000K",[["Модель","GD-1114"],["Мощность","10W"],["CCT","6000K"]]),
+P(111,"Светильники","Рейковый","Рейковый GD-1114 10W 4000K","Рейковый светильник GD-1114 10W 4000K",3.40,"10W","4000K",[["Модель","GD-1114"],["Мощность","10W"],["CCT","4000K"]]),
+P(112,"Светильники","Рейковый","Рейковый LED 20W 6500K","Рейковый светильник LED 20W 6500K",2.60,"20W","6500K",[["Мощность","20W"],["CCT","6500K"]]),
+P(113,"Светильники","Рейковый","Рейковый LED 20W 4000K","Рейковый светильник LED 20W 4000K",2.60,"20W","4000K",[["Мощность","20W"],["CCT","4000K"]]),
+P(114,"Светильники","Рейковый","Рейковый LED 30W 6500K","Рейковый светильник LED 30W 6500K",3.20,"30W","6500K",[["Мощность","30W"],["CCT","6500K"]]),
+P(115,"Светильники","Рейковый","Рейковый LED 30W 4000K","Рейковый светильник LED 30W 4000K",3.20,"30W","4000K",[["Мощность","30W"],["CCT","4000K"]]),
+P(116,"Светильники","Рейковый","Рейковый LED 40W 6500K","Рейковый светильник LED 40W 6500K",4.80,"40W","6500K",[["Мощность","40W"],["CCT","6500K"]]),
+P(117,"Светильники","Рейковый","Рейковый LED 40W 4000K","Рейковый светильник LED 40W 4000K",4.80,"40W","4000K",[["Мощность","40W"],["CCT","4000K"]]),
+P(118,"Светильники","Баня овал","Баня овал JY 12W","Баня овал JY 12W 6500K",1.10,"12W","6500K",[["Серия","JY"],["Мощность","12W"],["CCT","6500K"]]),
+P(119,"Светильники","Баня овал","Баня овал JY 18W","Баня овал JY 18W 6500K",1.50,"18W","6500K",[["Серия","JY"],["Мощность","18W"],["CCT","6500K"]]),
+P(120,"Светильники","Баня овал","Баня овал JY 24W","Баня овал JY 24W 6500K",2.50,"24W","6500K",[["Серия","JY"],["Мощность","24W"],["CCT","6500K"]]),
+P(121,"Светильники","Светильник ов.","Светильник LDE 30W","Светильник овал White/Black/Gold/Grey LDE 30W 6500K",3.00,"30W","6500K",[["Серия","LDE"],["Цвет","Белый / Чёрный / Золотой / Серый"],["Мощность","30W"],["CCT","6500K"]]),
+P(122,"Светильники","Светильник ов.","Светильник LDE 60W","Светильник овал White/Black/Gold/Grey LDE 60W 6500K",5.00,"60W","6500K",[["Серия","LDE"],["Мощность","60W"],["CCT","6500K"]]),
+P(123,"Светильники","Светильник ов.","Светильник LDE 80W","Светильник овал White/Black/Gold/Grey LDE 80W 6500K",7.50,"80W","6500K",[["Серия","LDE"],["Мощность","80W"],["CCT","6500K"]]),
+P(124,"Светильники","Потол. овал","Потол. овал 500 120W","LED потолочный светильник овальный 500 120W 6500K",11.00,"120W","6500K",[["Форма","Овальный 500"],["Мощность","120W"],["CCT","6500K"]]),
+P(125,"Светильники","Потол. квадр.","Потол. квадр. 500 120W","LED потолочный светильник квадратный 500 120W 6500K",11.60,"120W","6500K",[["Форма","Квадратный 500"],["Мощность","120W"],["CCT","6500K"]]),
+P(126,"Светильники","Потол. квадр.","Потол. квадр. 600 120W","LED потолочный светильник квадратный 600 120W 6500K",18.20,"120W","6500K",[["Форма","Квадратный 600"],["Мощность","120W"],["CCT","6500K"]]),
+P(127,"Светильники","Потол. квадр.","Потол. квадр. 800 216W","LED потолочный светильник квадратный 800 216W 6500K",38.00,"216W","6500K",[["Форма","Квадратный 800"],["Мощность","216W"],["CCT","6500K"]]),
+P(128,"Светильники","Потол. квадр.","Решётч. панель 120W","LED решётчатый панельный светильник 120W 6500K",8.80,"120W","6500K",[["Тип","Решётчатый"],["Мощность","120W"],["CCT","6500K"]]),
+P(129,"Светильники","Потол. 3CCT","Светильник ов. A 75W","Светильник овальный A 75W 3CCT",7.50,"75W","3CCT",[["Модель","A"],["Мощность","75W"],["Режимы","3CCT"]]),
+P(130,"Светильники","Потол. 3CCT","Светильник ов. B 75W","Светильник овальный B 75W 3CCT",7.50,"75W","3CCT",[["Модель","B"],["Мощность","75W"],["Режимы","3CCT"]]),
+P(131,"Светильники","Потол. 3CCT","Светильник ов. C 75W","Светильник овальный C 75W 3CCT",7.50,"75W","3CCT",[["Модель","C"],["Мощность","75W"],["Режимы","3CCT"]]),
+P(132,"Светильники","Потол. 3CCT","Светильник ов. D 75W","Светильник овальный D 75W 3CCT",7.50,"75W","3CCT",[["Модель","D"],["Мощность","75W"],["Режимы","3CCT"]]),
+P(133,"Светильники","Потол. 3CCT","Пятиугол. 90W A","LED пятиугольный потолочный 90W 3CCT — A",8.00,"90W","3CCT",[["Форма","Пятиугольный"],["Мощность","90W"],["Режимы","3CCT"]]),
+P(134,"Светильники","Потол. 3CCT","Пятиугол. 90W B","LED пятиугольный потолочный 90W 3CCT — B",8.00,"90W","3CCT",[["Форма","Пятиугольный"],["Мощность","90W"],["Режимы","3CCT"]]),
+P(135,"Светильники","Потол. 3CCT","Пятиугол. 90W C","LED пятиугольный потолочный 90W 3CCT — C",8.00,"90W","3CCT",[["Форма","Пятиугольный"],["Мощность","90W"],["Режимы","3CCT"]]),
+P(136,"Светильники","Потол. 3CCT","Пятиугол. 90W D","LED пятиугольный потолочный 90W 3CCT — D",8.00,"90W","3CCT",[["Форма","Пятиугольный"],["Мощность","90W"],["Режимы","3CCT"]]),
+P(137,"Светильники","Акриловый","Акрил. CL001 144W","Акриловый потолочный светильник CL001 144W 3CCT",14.50,"144W","3CCT",[["Модель","CL001"],["Мощность","144W"],["Режимы","3CCT"]]),
+P(138,"Светильники","Акриловый","Акрил. CL002 144W","Акриловый потолочный светильник CL002 144W 3CCT",14.50,"144W","3CCT",[["Модель","CL002"],["Мощность","144W"],["Режимы","3CCT"]]),
+P(139,"Светильники","Акриловый","Акрил. CL003 144W","Акриловый потолочный светильник CL003 144W 3CCT",14.50,"144W","3CCT",[["Модель","CL003"],["Мощность","144W"],["Режимы","3CCT"]]),
+P(140,"Светильники","Акриловый","Акрил. CL004 144W","Акриловый потолочный светильник CL004 144W 3CCT",14.50,"144W","3CCT",[["Модель","CL004"],["Мощность","144W"],["Режимы","3CCT"]]),
+P(141,"Светильники","Потол. 3CCT","QL-R21 100W","Потолочный светильник QL-R21 100W 3CCT",17.80,"100W","3CCT",[["Модель","QL-R21"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(142,"Светильники","Потол. 3CCT","QL-R22 100W","Потолочный светильник QL-R22 100W 3CCT",17.80,"100W","3CCT",[["Модель","QL-R22"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(143,"Светильники","Потол. 3CCT","QL-R23 100W","Потолочный светильник QL-R23 100W 3CCT",17.80,"100W","3CCT",[["Модель","QL-R23"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(144,"Светильники","Потол. 3CCT","QL-R24 100W","Потолочный светильник QL-R24 100W 3CCT",17.80,"100W","3CCT",[["Модель","QL-R24"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(145,"Светильники","Потол. 3CCT","QL-S01 145W","Потолочный светильник QL-S01 145W 3CCT",19.80,"145W","3CCT",[["Модель","QL-S01"],["Мощность","145W"],["Режимы","3CCT"]]),
+P(146,"Светильники","Потол. 3CCT","QL-S02 145W","Потолочный светильник QL-S02 145W 3CCT",19.80,"145W","3CCT",[["Модель","QL-S02"],["Мощность","145W"],["Режимы","3CCT"]]),
+P(147,"Светильники","Потол. 3CCT","QL-S03 145W","Потолочный светильник QL-S03 145W 3CCT",19.80,"145W","3CCT",[["Модель","QL-S03"],["Мощность","145W"],["Режимы","3CCT"]]),
+P(148,"Светильники","Потол. 3CCT","QL-S04 145W","Потолочный светильник QL-S04 145W 3CCT",19.80,"145W","3CCT",[["Модель","QL-S04"],["Мощность","145W"],["Режимы","3CCT"]]),
+P(149,"Светильники","Потол. 3CCT","QL-R01 Звёздный овал","Звёздный потолочный светильник QL-R01 100W 3CCT",11.80,"100W","3CCT",[["Модель","QL-R01"],["Форма","Овальный, звёздный"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(150,"Светильники","Потол. 3CCT","QL-R02 Облако овал","Белооблачный потолочный светильник QL-R02 100W 3CCT",11.80,"100W","3CCT",[["Модель","QL-R02"],["Форма","Овальный, облако"],["Мощность","100W"],["Режимы","3CCT"]]),
+P(151,"Светильники","Потол. 3CCT","Звёздный квадр. 72W","Звёздный квадратный потолочный 72W(98W) 3CCT",13.50,"72W(98W)","3CCT",[["Форма","Квадратный, звёздный"],["Мощность","72W (98W)"],["Режимы","3CCT"]]),
+P(152,"Светильники","Потол. 3CCT","Облако квадр. 72W","Белооблачный квадратный потолочный 72W(98W) 3CCT",13.50,"72W(98W)","3CCT",[["Форма","Квадратный, облако"],["Мощность","72W (98W)"],["Режимы","3CCT"]]),
+P(153,"Светильники","Потол. 3CCT","Скрытый 80W A","Толстопанельный скрытый потолочный 80W 3CCT — A",17.00,"80W","3CCT",[["Мощность","80W"],["Режимы","3CCT"]]),
+P(154,"Светильники","Потол. 3CCT","Скрытый 80W B","Толстопанельный скрытый потолочный 80W 3CCT — B",17.00,"80W","3CCT",[["Мощность","80W"],["Режимы","3CCT"]]),
+P(155,"Светильники","Потол. 3CCT","Скрытый 80W C","Толстопанельный скрытый потолочный 80W 3CCT — C",17.00,"80W","3CCT",[["Мощность","80W"],["Режимы","3CCT"]]),
+P(156,"Светильники","Потол. 3CCT","Скрытый 80W D","Толстопанельный скрытый потолочный 80W 3CCT — D",17.00,"80W","3CCT",[["Мощность","80W"],["Режимы","3CCT"]]),
+P(157,"Светильники","Потол. квадр.","Кв. потол. 70W A","Квадратный потолочный светильник 70W 3CCT — A",9.50,"70W","3CCT",[["Форма","Квадратный"],["Мощность","70W"],["Режимы","3CCT"]]),
+P(158,"Светильники","Потол. квадр.","Кв. потол. 70W B","Квадратный потолочный светильник 70W 3CCT — B",9.50,"70W","3CCT",[["Форма","Квадратный"],["Мощность","70W"],["Режимы","3CCT"]]),
+P(159,"Светильники","Потол. овал","Кругл. потол. 70W A","Круглый потолочный светильник 70W 3CCT — A",8.50,"70W","3CCT",[["Форма","Круглый"],["Мощность","70W"],["Режимы","3CCT"]]),
+P(160,"Светильники","Потол. овал","Кругл. потол. 70W B","Круглый потолочный светильник 70W 3CCT — B",8.50,"70W","3CCT",[["Форма","Круглый"],["Мощность","70W"],["Режимы","3CCT"]]),
+P(161,"Светильники","Потол. 3CCT","Двухмятный 76W A","Двухмятный квадратный скрытый 76W 3CCT — A",8.00,"76W","3CCT",[["Мощность","76W"],["Режимы","3CCT"]]),
+P(162,"Светильники","Потол. 3CCT","Двухмятный 76W B","Двухмятный квадратный скрытый 76W 3CCT — B",8.00,"76W","3CCT",[["Мощность","76W"],["Режимы","3CCT"]]),
+P(163,"Светильники","Потол. 3CCT","Двухмятный 76W C","Двухмятный квадратный скрытый 76W 3CCT — C",8.00,"76W","3CCT",[["Мощность","76W"],["Режимы","3CCT"]]),
+P(164,"Светильники","Потол. 3CCT","Двухмятный 76W D","Двухмятный квадратный скрытый 76W 3CCT — D",8.00,"76W","3CCT",[["Мощность","76W"],["Режимы","3CCT"]]),
+P(165,"Светильники","Потол. овал","Потол. ов. 146W A","Потолочный светильник овальный 146W 3CCT — A",14.50,"146W","3CCT",[["Форма","Овальный"],["Мощность","146W"],["Режимы","3CCT"]]),
+P(166,"Светильники","Потол. овал","Потол. ов. 146W B","Потолочный светильник овальный 146W 3CCT — B",14.50,"146W","3CCT",[["Форма","Овальный"],["Мощность","146W"],["Режимы","3CCT"]]),
+P(167,"Светильники","Потол. овал","Потол. ов. 146W C","Потолочный светильник овальный 146W 3CCT — C",14.50,"146W","3CCT",[["Форма","Овальный"],["Мощность","146W"],["Режимы","3CCT"]]),
+P(168,"Светильники","Потол. овал","Потол. ов. 138W A","Потолочный светильник овальный 138W 3CCT — A",13.00,"138W","3CCT",[["Форма","Овальный"],["Мощность","138W"],["Режимы","3CCT"]]),
+P(169,"Светильники","Потол. овал","Потол. ов. 138W B","Потолочный светильник овальный 138W 3CCT — B",13.00,"138W","3CCT",[["Форма","Овальный"],["Мощность","138W"],["Режимы","3CCT"]]),
+P(170,"Светильники","Потол. овал","Потол. ов. 138W C","Потолочный светильник овальный 138W 3CCT — C",13.00,"138W","3CCT",[["Форма","Овальный"],["Мощность","138W"],["Режимы","3CCT"]]),
+P(171,"Светильники","Потол. овал","Потол. ов. 96W A","Потолочный светильник овальный 96W 3CCT — A",15.00,"96W","3CCT",[["Форма","Овальный"],["Мощность","96W"],["Режимы","3CCT"]]),
+P(172,"Светильники","Потол. овал","Потол. ов. 96W B","Потолочный светильник овальный 96W 3CCT — B",15.00,"96W","3CCT",[["Форма","Овальный"],["Мощность","96W"],["Режимы","3CCT"]]),
+P(173,"Светильники","Потол. овал","Потол. ов. 96W C","Потолочный светильник овальный 96W 3CCT — C",15.00,"96W","3CCT",[["Форма","Овальный"],["Мощность","96W"],["Режимы","3CCT"]]),
+P(174,"Светильники","Потол. овал","Потол. ов. 96W D","Потолочный светильник овальный 96W 3CCT — D",15.00,"96W","3CCT",[["Форма","Овальный"],["Мощность","96W"],["Режимы","3CCT"]]),
+P(175,"Светильники","Потол. датчик","Потол. движ. 15W","Потолочный светильник с датчиком движения 15W 6500K",2.50,"15W","6500K",[["Датчик","Движения"],["Мощность","15W"],["CCT","6500K"]]),
+P(176,"Светильники","Потол. датчик","Потол. движ. 20W","Потолочный светильник с датчиком движения 20W 6500K",3.70,"20W","6500K",[["Датчик","Движения"],["Мощность","20W"],["CCT","6500K"]]),
+P(177,"Светильники","Потол. датчик","Потол. звук 15W","Потолочный светильник с датчиком звука 15W 6500K",2.50,"15W","6500K",[["Датчик","Звука"],["Мощность","15W"],["CCT","6500K"]]),
+P(178,"Светильники","Потол. датчик","Потол. звук 20W","Потолочный светильник с датчиком звука 20W 6500K",3.70,"20W","6500K",[["Датчик","Звука"],["Мощность","20W"],["CCT","6500K"]]),
+P(179,"Светильники","Потол. датчик","Кв. движ. 24W","Квадратный потолочный с датчиком движения 24W 6500K",5.20,"24W","6500K",[["Форма","Квадратный"],["Датчик","Движения"],["Мощность","24W"],["CCT","6500K"]]),
+P(180,"Светильники","Потол. датчик","Кв. движ. 36W","Квадратный потолочный с датчиком движения 36W 6500K",7.20,"36W","6500K",[["Форма","Квадратный"],["Датчик","Движения"],["Мощность","36W"],["CCT","6500K"]]),
+// ── СПОТЫ ────────────────────────────────────────────────────────────────────
+P(181,"Споты","Спот квадр.","105-1 White","Квадратный спот GX53 105-1 White",1.65,"","White",[["Модель","105-1"],["Форма","Квадратный"],["Цвет","Белый"],["Цоколь","GX53"]]),
+P(182,"Споты","Спот квадр.","105-2 Black","Квадратный спот GX53 105-2 Black",1.65,"","Black",[["Модель","105-2"],["Форма","Квадратный"],["Цвет","Чёрный"],["Цоколь","GX53"]]),
+P(183,"Споты","Спот квадр.","105-7 White & Gold","Квадратный спот GX53 105-7 White & Gold",1.85,"","White/Gold",[["Модель","105-7"],["Форма","Квадратный"],["Цвет","Белый/Золото"],["Цоколь","GX53"]]),
+P(184,"Споты","Спот квадр.","105-8 Black & Gold","Квадратный спот GX53 105-8 Black & Gold",1.85,"","Black/Gold",[["Модель","105-8"],["Форма","Квадратный"],["Цвет","Чёрный/Золото"],["Цоколь","GX53"]]),
+P(185,"Споты","Спот кругл.","105-3 White","Круглый спот GX53 105-3 White",1.57,"","White",[["Модель","105-3"],["Форма","Круглый"],["Цвет","Белый"],["Цоколь","GX53"]]),
+P(186,"Споты","Спот кругл.","105-4 Black","Круглый спот GX53 105-4 Black",1.57,"","Black",[["Модель","105-4"],["Форма","Круглый"],["Цвет","Чёрный"],["Цоколь","GX53"]]),
+P(187,"Споты","Спот кругл.","105-5 White & Gold","Круглый спот GX53 105-5 White & Gold",1.75,"","White/Gold",[["Модель","105-5"],["Форма","Круглый"],["Цвет","Белый/Золото"],["Цоколь","GX53"]]),
+P(188,"Споты","Спот кругл.","105-6 Black & Gold","Круглый спот GX53 105-6 Black & Gold",1.75,"","Black/Gold",[["Модель","105-6"],["Форма","Круглый"],["Цвет","Чёрный/Золото"],["Цоколь","GX53"]]),
+P(189,"Споты","Спот квадр.","105-9 1x2 White","Квадратный спот 1×2 GX53 105-9 White",3.85,"","White",[["Модель","105-9-S"],["Тип","1×2"],["Цвет","Белый"],["Цоколь","GX53"]]),
+P(190,"Споты","Спот квадр.","105-10 1x2 Black","Квадратный спот 1×2 GX53 105-10 Black",3.85,"","Black",[["Модель","105-10-S"],["Тип","1×2"],["Цвет","Чёрный"],["Цоколь","GX53"]]),
+P(191,"Споты","Спот квадр.","105-11 1x2 White/Gold","Квадратный спот 1×2 GX53 105-11 White & Gold",4.30,"","White/Gold",[["Модель","105-11-S"],["Тип","1×2"],["Цвет","Белый/Золото"],["Цоколь","GX53"]]),
+P(192,"Споты","Спот квадр.","105-12 1x2 Black/Gold","Квадратный спот 1×2 GX53 105-12 Black & Gold",4.30,"","Black/Gold",[["Модель","105-12-S"],["Тип","1×2"],["Цвет","Чёрный/Золото"],["Цоколь","GX53"]]),
+P(193,"Споты","Спот наружн.","085-1 White","Наружный спот GX53 085-1 White",1.95,"","White",[["Модель","085-1"],["Тип","Наружный"],["Цвет","Белый"],["Цоколь","GX53"]]),
+P(194,"Споты","Спот наружн.","085-2 Black","Наружный спот GX53 085-2 Black",1.95,"","Black",[["Модель","085-2"],["Тип","Наружный"],["Цвет","Чёрный"],["Цоколь","GX53"]]),
+// ── МАГНИТНЫЙ ───────────────────────────────────────────────────────────────
+P(195,"Магнитный","Широкопол.","XT-1114 12W 6000K","Магнитный широкопол. прожектор XT-1114 12W 6000K",1.54,"12W","6000K",[["Модель","XT-1114"],["Тип","Широкополосный"],["Мощность","12W"],["CCT","6000K"]]),
+P(196,"Магнитный","Широкопол.","XT-1114 12W 4000K","Магнитный широкопол. прожектор XT-1114 12W 4000K",1.54,"12W","4000K",[["Модель","XT-1114"],["Тип","Широкополосный"],["Мощность","12W"],["CCT","4000K"]]),
+P(197,"Магнитный","Широкопол.","XT-1127 24W 6000K","Магнитный широкопол. прожектор XT-1127 24W 6000K",2.80,"24W","6000K",[["Модель","XT-1127"],["Тип","Широкополосный"],["Мощность","24W"],["CCT","6000K"]]),
+P(198,"Магнитный","Широкопол.","XT-1127 24W 4000K","Магнитный широкопол. прожектор XT-1127 24W 4000K",2.80,"24W","4000K",[["Модель","XT-1127"],["Тип","Широкополосный"],["Мощность","24W"],["CCT","4000K"]]),
+P(199,"Магнитный","Решётч.","GS-1114 12W 6000K","Магнитный решётчатый светильник GS-1114 12W 6000K",1.40,"12W","6000K",[["Модель","GS-1114"],["Тип","Решётчатый"],["Мощность","12W"],["CCT","6000K"]]),
+P(200,"Магнитный","Решётч.","GS-1114 12W 4000K","Магнитный решётчатый светильник GS-1114 12W 4000K",1.40,"12W","4000K",[["Модель","GS-1114"],["Тип","Решётчатый"],["Мощность","12W"],["CCT","4000K"]]),
+P(201,"Магнитный","Решётч.","GS-1121 18W 6000K","Магнитный решётчатый светильник GS-1121 18W 6000K",1.75,"18W","6000K",[["Модель","GS-1121"],["Тип","Решётчатый"],["Мощность","18W"],["CCT","6000K"]]),
+P(202,"Магнитный","Решётч.","GS-1121 18W 4000K","Магнитный решётчатый светильник GS-1121 18W 4000K",1.75,"18W","4000K",[["Модель","GS-1121"],["Тип","Решётчатый"],["Мощность","18W"],["CCT","4000K"]]),
+P(203,"Магнитный","Складной","GS-1214 12W 6000K","Магнитный складной светильник GS-1214 12W 6000K",2.80,"12W","6000K",[["Модель","GS-1214"],["Тип","Складной"],["Мощность","12W"],["CCT","6000K"]]),
+P(204,"Магнитный","Складной","GS-1214 12W 4000K","Магнитный складной светильник GS-1214 12W 4000K",2.80,"12W","4000K",[["Модель","GS-1214"],["Тип","Складной"],["Мощность","12W"],["CCT","4000K"]]),
+P(205,"Магнитный","Складной","GS-1221 18W 6000K","Магнитный складной светильник GS-1221 18W 6000K",3.70,"18W","6000K",[["Модель","GS-1221"],["Тип","Складной"],["Мощность","18W"],["CCT","6000K"]]),
+P(206,"Магнитный","Складной","GS-1221 18W 4000K","Магнитный складной светильник GS-1221 18W 4000K",3.70,"18W","4000K",[["Модель","GS-1221"],["Тип","Складной"],["Мощность","18W"],["CCT","4000K"]]),
+// ── ЛЕНТЫ ────────────────────────────────────────────────────────────────────
+P(207,"Ленты","Лента 24V","COB-24V 9W 6500K","Лента COB-24V-320D-8MM-10M/IP20 9W/м 6500K",0.50,"9W/м","6500K",[["Чип","COB"],["Напряжение","24V"],["Плотность","320D"],["Ширина","8мм"],["Длина","10м"],["IP","IP20"],["CCT","6500K"]]),
+P(208,"Ленты","Лента 24V","COB-24V 9W 10000K","Лента COB-24V-320D-8MM-10M/IP20 9W/м 10000K",0.50,"9W/м","10000K",[["Чип","COB"],["Напряжение","24V"],["Плотность","320D"],["Ширина","8мм"],["IP","IP20"],["CCT","10000K"]]),
+P(209,"Ленты","Лента 24V","2835-24V-240D 11W 6500K","Лента 2835-24V-240D-10MM-10M/IP20 11W/м 6500K",0.50,"11W/м","6500K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","240D"],["Ширина","10мм"],["IP","IP20"],["CCT","6500K"]]),
+P(210,"Ленты","Лента 24V","2835-24V-240D 11W 10000K","Лента 2835-24V-240D-10MM-10M/IP20 11W/м 10000K",0.50,"11W/м","10000K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","240D"],["Ширина","10мм"],["IP","IP20"],["CCT","10000K"]]),
+P(211,"Ленты","Лента 24V","2835-24V-120D 8W 5м 6500K","Лента SMD2835-24V-120D-8MM-5M/IP20 8W/м 6500K",0.45,"8W/м","6500K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","120D"],["Длина","5м"],["IP","IP20"],["CCT","6500K"]]),
+P(212,"Ленты","Лента 24V","2835-24V-120D 8W 5м 10000K","Лента SMD2835-24V-120D-8MM-5M/IP20 8W/м 10000K",0.45,"8W/м","10000K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","120D"],["Длина","5м"],["IP","IP20"],["CCT","10000K"]]),
+P(213,"Ленты","Лента 24V","2835-24V-120D 8W 10м 6500K","Лента 2835-24V-120D-10MM-10M/IP20 8W/м 6500K",0.28,"8W/м","6500K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","120D"],["Ширина","10мм"],["IP","IP20"],["CCT","6500K"]]),
+P(214,"Ленты","Лента 24V","2835-24V-120D 8W 10м 10000K","Лента 2835-24V-120D-10MM-10M/IP20 8W/м 10000K",0.28,"8W/м","10000K",[["Чип","SMD2835"],["Напряжение","24V"],["Плотность","120D"],["Ширина","10мм"],["IP","IP20"],["CCT","10000K"]]),
+P(215,"Ленты","Лента 220V","2835-220V-120D 10W 6500K","Лента 2835-220V-120D-8MM-10M/IP20 10W/м 6500K",0.40,"10W/м","6500K",[["Напряжение","220V"],["Плотность","120D"],["IP","IP20"],["CCT","6500K"]]),
+P(216,"Ленты","Лента 220V","2835-220V-120D 10W 10000K","Лента 2835-220V-120D-8MM-10M/IP20 10W/м 10000K",0.40,"10W/м","10000K",[["Напряжение","220V"],["Плотность","120D"],["IP","IP20"],["CCT","10000K"]]),
+P(217,"Ленты","Лента RGB","5V-30D-RGB","Лента 5V-30D-RGB-8MM-5M/IP20 3W/м RGB",5.20,"3W/м","RGB",[["Напряжение","5V"],["Плотность","30D"],["Тип","RGB"],["IP","IP20"]]),
+P(218,"Ленты","Лента IP65","220V-IP65 8W 3000K","Лента 220V-2835-120D-11MM-20cm/IP65 8W/м 3000K",0.42,"8W/м","3000K",[["Напряжение","220V"],["IP","IP65"],["CCT","3000K"]]),
+P(219,"Ленты","Лента IP65","220V-IP65 8W 10000K","Лента 220V-2835-120D-11MM-20cm/IP65 8W/м 10000K",0.42,"8W/м","10000K",[["Напряжение","220V"],["IP","IP65"],["CCT","10000K"]]),
+P(220,"Ленты","Лента IP65","2835-IP65 8W 6500K/3000K","Лента 2835-8MM-120D-IP65 8W/м 6500K/3000K",0.32,"8W/м","6500K+3000K",[["IP","IP65"],["CCT","6500K / 3000K"]]),
+P(221,"Ленты","Лента IP65","220V-IP65 6.8W CCT","Лента 220V-2835-120D-6.8MM-1M-IP65 6.8W/м 3CCT",0.28,"6.8W/м","3000K+6500K+10000K",[["Напряжение","220V"],["IP","IP65"],["Ширина","6.8мм"],["CCT","3000K / 6500K / 10000K"]]),
+P(222,"Ленты","Лента IP65","220V-IP65 8W 3000K/6500K","Лента 220V-2835-120D-8MM-10cm-IP65 8W/м",0.35,"8W/м","3000K+6500K",[["Напряжение","220V"],["IP","IP65"],["CCT","3000K / 6500K"]]),
+P(223,"Ленты","Лента IP65","220V-IP65 240D 11W CCT","Лента 220V-2835-240D-11MM-10cm-IP65 11W/м",0.52,"11W/м","3000K+6500K",[["Напряжение","220V"],["Плотность","240D"],["IP","IP65"],["CCT","3000K / 6500K"]]),
+P(224,"Ленты","Лента IP65","220V-IP65 180D 9W CCT","Лента 220V-2835-180D-11MM-20cm-IP65 9W/м",0.51,"9W/м","3000K+6000K+10000K",[["Напряжение","220V"],["Плотность","180D"],["IP","IP65"],["CCT","3000K / 6000K / 10000K"]]),
+P(225,"Ленты","Лента RGB","220V-IP65 180D RGB","Лента 220V-2835-180D-11MM-20cm-IP65 RGB",0.56,"9W/м","RGB",[["Напряжение","220V"],["IP","IP65"],["Тип","RGB (red/green/blue)"]]),
+P(226,"Ленты","Лента IP65","220V-COB-IP65 9W CCT","Лента 220V-COB-240D-10cm-IP65 9W/м",0.60,"9W/м","3000K+6500K",[["Чип","COB"],["Напряжение","220V"],["IP","IP65"],["CCT","3000K / 6500K"]]),
+P(227,"Ленты","Лента RGB","220V-5050-60D RGB","Лента 220V-5050-60D-10MM-1M-IP65 7W/м RGB",0.47,"7W/м","RGB",[["Чип","5050"],["Напряжение","220V"],["IP","IP65"],["Тип","RGB"]]),
+P(228,"Ленты","Лента IP65","220V-192D WW+B","Лента 220V-2835-192D-8MM-IP65 5W/м WW+B",0.47,"5W/м","WW+B",[["Напряжение","220V"],["Плотность","192D"],["IP","IP65"],["Тип","WW+B"]]),
+P(229,"Ленты","Лента RGB","2835-96L-220V RGB","Лента 2835-8MM-96L-220V RGB+6 color",0.00,"","RGB+6",[["Напряжение","220V"],["Тип","RGB + 6 цветов"]]),
+// ── МОДУЛИ ────────────────────────────────────────────────────────────────────
+P(230,"Модули","Модуль TSL","TSL 36W","Модуль серии TSL 36W 6500K",1.45,"36W","6500K",[["Серия","TSL"],["Мощность","36W"],["CCT","6500K"]]),
+P(231,"Модули","Модуль TSL","TSL 48W","Модуль серии TSL 48W 6500K",1.82,"48W","6500K",[["Серия","TSL"],["Мощность","48W"],["CCT","6500K"]]),
+P(232,"Модули","Модуль TSL","TSL 72W","Модуль серии TSL 72W 6500K",2.40,"72W","6500K",[["Серия","TSL"],["Мощность","72W"],["CCT","6500K"]]),
+P(233,"Модули","Модуль HK","HK 24W","Модуль серии HK 24W 6500K",0.98,"24W","6500K",[["Серия","HK"],["Мощность","24W"],["CCT","6500K"]]),
+P(234,"Модули","Модуль HK","HK 36W","Модуль серии HK 36W 6500K",1.35,"36W","6500K",[["Серия","HK"],["Мощность","36W"],["CCT","6500K"]]),
+P(235,"Модули","Модуль HK","HK 48W","Модуль серии HK 48W 6500K",1.80,"48W","6500K",[["Серия","HK"],["Мощность","48W"],["CCT","6500K"]]),
+P(236,"Модули","Модуль HK","HK 72W","Модуль серии HK 72W 6500K",2.20,"72W","6500K",[["Серия","HK"],["Мощность","72W"],["CCT","6500K"]]),
+P(237,"Модули","Модуль FX","FX 24W","Модуль серии FX 24W 6500K",1.25,"24W","6500K",[["Серия","FX"],["Мощность","24W"],["CCT","6500K"]]),
+P(238,"Модули","Модуль FX","FX 36W","Модуль серии FX 36W 6500K",1.75,"36W","6500K",[["Серия","FX"],["Мощность","36W"],["CCT","6500K"]]),
+// ── ОФИСНАЯ ЛЮСТРА ───────────────────────────────────────────────────────────
+P(239,"Офис. люстра","Офис. люстра","Офис. люстра 24W","LED офисная люстра 10×120см 24W(40W) 6500K",3.80,"24W(40W)","6500K",[["Размер","10×120 см"],["Мощность","24W (40W эквив.)"],["CCT","6500K"]]),
+P(240,"Офис. люстра","Офис. люстра","Офис. люстра 32W","LED офисная люстра 10×120см 32W(48W) 6500K",4.80,"32W(48W)","6500K",[["Размер","10×120 см"],["Мощность","32W (48W эквив.)"],["CCT","6500K"]]),
+// ── РАСХОДНИКИ ───────────────────────────────────────────────────────────────
+P(241,"Расходники","Адаптер","Адаптер E14/E27","LED адаптер E14/E27",0.098,"","E14→E27",[["Тип","Адаптер"],["Цоколь","E14 → E27"]]),
+P(242,"Расходники","Датчик","ИК датчик E27","Инфракрасный датчик для лампоста E27",1.85,"E27","",[["Тип","ИК датчик"],["Цоколь","E27"]]),
+P(243,"Расходники","Основание E27","Основание E27С-02","Ламповое основание E27С-02 Black",0.20,"E27","Black",[["Модель","E27С-02"],["Цвет","Чёрный"]]),
+P(244,"Расходники","Основание E27","Основание E27С-04","Ламповое основание E27С-04 Black",0.29,"E27","Black",[["Модель","E27С-04"],["Цвет","Чёрный"]]),
+P(245,"Расходники","Основание E27","Основание E27С-06","Ламповое основание E27С-06 Black",0.29,"E27","Black",[["Модель","E27С-06"],["Цвет","Чёрный"]]),
+P(246,"Расходники","Клеммы","Клеммы PTC-222C ор.","Клеммы PTC-222C Orange (2вх./2вых.)",0.098,"2вх/2вых","Orange",[["Модель","PTC-222C"],["Цвет","Оранжевый"]]),
+P(247,"Расходники","Клеммы","Клеммы PTC-222C чёрн.","Клеммы PTC-222C Black (2вх./2вых.)",0.098,"2вх/2вых","Black",[["Модель","PTC-222C"],["Цвет","Чёрный"]]),
+P(248,"Расходники","Клеммы","Клеммы PTC-222C сер.","Клеммы PTC-222C Gray (2вх./2вых.)",0.098,"2вх/2вых","Gray",[["Модель","PTC-222C"],["Цвет","Серый"]]),
+P(249,"Расходники","Блок питания CJ","БП CJ 60W","Блок питания CJ-KG-24V 60W",2.60,"60W","24V",[["Модель","CJ-KG-24V"],["Мощность","60W"],["Выход","24V DC"]]),
+P(250,"Расходники","Блок питания CJ","БП CJ 100W","Блок питания CJ-KG-24V 100W",3.20,"100W","24V",[["Модель","CJ-KG-24V"],["Мощность","100W"],["Выход","24V DC"]]),
+P(251,"Расходники","Блок питания CJ","БП CJ 200W","Блок питания CJ-KG-24V 200W",4.00,"200W","24V",[["Модель","CJ-KG-24V"],["Мощность","200W"],["Выход","24V DC"]]),
+P(252,"Расходники","Блок питания CJ","БП CJ 300W","Блок питания CJ-KG-24V 300W",4.50,"300W","24V",[["Модель","CJ-KG-24V"],["Мощность","300W"],["Выход","24V DC"]]),
+P(253,"Расходники","Блок питания CJ","БП CJ 400W","Блок питания CJ-KG-24V 400W",5.00,"400W","24V",[["Модель","CJ-KG-24V"],["Мощность","400W"],["Выход","24V DC"]]),
+P(254,"Расходники","Блок питания CX","Магн. БП CX 100W","Магнитный блок питания CX-D 100W",4.00,"100W","220/260/300",[["Модель","CX-D-220/260/300"],["Мощность","100W"],["Тип","Магнитный"]]),
+P(255,"Расходники","Блок питания CX","Магн. БП CX 200W","Магнитный блок питания CX-D 200W",6.00,"200W","220/260/300",[["Модель","CX-D-220/260/300"],["Мощность","200W"],["Тип","Магнитный"]]),
+P(256,"Расходники","Блок питания CX","Магн. БП CX 300W","Магнитный блок питания CX-D 300W",7.50,"300W","220/260/300",[["Модель","CX-D-220/260/300"],["Мощность","300W"],["Тип","Магнитный"]]),
+P(257,"Расходники","GX53","GX53 15W 6500K","Источник света GX53 15W 6500K",0.60,"15W","6500K",[["Цоколь","GX53"],["Мощность","15W"],["CCT","6500K"]]),
+P(258,"Расходники","GX53","GX53 15W 4000K","Источник света GX53 15W 4000K",0.60,"15W","4000K",[["Цоколь","GX53"],["Мощность","15W"],["CCT","4000K (нейтральный)"]]),
+P(259,"Расходники","Рейка","Рейка 7215 3м","Рейка для светильника 7215 3м Black",11.80,"3м","Black",[["Модель","7215"],["Длина","3м"],["Цвет","Чёрный"]]),
+P(260,"Расходники","Рейка","Рейка 7216 3м","Рейка для светильника 7216 3м Black",11.80,"3м","Black",[["Модель","7216"],["Длина","3м"],["Цвет","Чёрный"]]),
+P(261,"Расходники","Угловой модуль","Угловой ZJ001","Угловой модуль для магнитной рейки HZ ZJ001",0.63,"","Black",[["Модель","ZJ001"],["Рейка","HZ магнитная"]]),
+P(262,"Расходники","Угловой модуль","Угловой ZJ002","Угловой модуль для магнитной рейки HZ ZJ002",0.63,"","Black",[["Модель","ZJ002"],["Рейка","HZ магнитная"]]),
+P(263,"Расходники","Угловой модуль","L-элемент ZL003","Угловой L-элемент для рейки HZ ZL003",2.00,"","Black",[["Модель","ZL003"],["Тип","L-элемент"]]),
+P(264,"Расходники","Рейка","Офис. люстра компл.","Офисная люстра комплектующие",0.60,"","",[["Тип","Комплектующие"]]),
+P(265,"Расходники","Профиль 1707н","Профиль 1707н 3м","Алюм. профиль настенный 1707 3м Silver/Black",1.60,"3м","Silver/Black",[["Модель","1707 настенный"],["Длина","3м"],["Цвет","Серебро / Чёрный"]]),
+P(266,"Расходники","Профиль 1707н","Профиль 1707н 2м","Алюм. профиль настенный 1707 2м Silver/Black",1.00,"2м","Silver/Black",[["Модель","1707 настенный"],["Длина","2м"],["Цвет","Серебро / Чёрный"]]),
+P(267,"Расходники","Профиль 1707в","Профиль 1707в 3м","Алюм. профиль встроенный 1707 3м Silver/Black",1.72,"3м","Silver/Black",[["Модель","1707 встроенный"],["Длина","3м"],["Цвет","Серебро / Чёрный"]]),
+P(268,"Расходники","Профиль 1707в","Профиль 1707в 2м","Алюм. профиль встроенный 1707 2м Silver/Black",1.15,"2м","Silver/Black",[["Модель","1707 встроенный"],["Длина","2м"],["Цвет","Серебро / Чёрный"]]),
+P(269,"Расходники","Профиль 1715","Профиль 1715 3м","Алюм. профиль встроенный 1715 3м Silver/Black",2.10,"3м","Silver/Black",[["Модель","1715 встроенный"],["Длина","3м"],["Цвет","Серебро / Чёрный"]]),
+P(270,"Расходники","Профиль 1715","Профиль 1715 2м","Алюм. профиль встроенный 1715 2м Silver/Black",1.70,"2м","Silver/Black",[["Модель","1715 встроенный"],["Длина","2м"],["Цвет","Серебро / Чёрный"]]),
+P(271,"Расходники","Профиль 1716","Профиль 1716 3м","Алюм. профиль треугольный 1716 3м Silver/Black",1.50,"3м","Silver/Black",[["Модель","1716 треугольный"],["Длина","3м"],["Цвет","Серебро / Чёрный"]]),
+P(272,"Расходники","Профиль 1716","Профиль 1716 2м","Алюм. профиль треугольный 1716 2м Silver/Black",1.00,"2м","Silver/Black",[["Модель","1716 треугольный"],["Длина","2м"],["Цвет","Серебро / Чёрный"]]),
+P(273,"Расходники","Профиль 1707н","Заглушка профиля","Заглушка алюминиевого профиля White",0.02,"","White",[["Тип","Заглушка"],["Цвет","Белый"]]),
+P(274,"Расходники","Выключатель ленты","Выкл. 180D/120D","Выключатель для ленты 180D/120D",0.43,"","",[["Тип","Выключатель"],["Совм.","Лента 180D/120D"]]),
+P(275,"Расходники","Выключатель ленты","Выкл. 4A 6.8мм","Выключатель для ленты 4A 6.8мм",0.36,"4A","",[["Тип","Выключатель"],["Ток","4A"],["Ширина","6.8мм"]]),
+P(276,"Расходники","Выключатель ленты","Выкл. COB","Выключатель для ленты COB",0.18,"","",[["Тип","Выключатель"],["Совм.","COB лента"]]),
+P(277,"Расходники","Выключатель ленты","Выкл. CCT 192","Выключатель для ленты 192 Tri-Color CCT",0.68,"","Tri-Color CCT",[["Тип","Выключатель"],["Модель","192"],["Режим","3 CCT"]]),
+P(278,"Расходники","Штанга","Штанга изогнутая","Штанга для солнечного фонаря, изогнутая Black",6.00,"","Black",[["Тип","Изогнутая"],["Цвет","Чёрный"]]),
+P(279,"Расходники","Штанга","Штанга прямая 3м","Штанга для солнечного фонаря, прямая 3м Black",36.00,"3м","Black",[["Тип","Прямая"],["Длина","3 метра"],["Цвет","Чёрный"]]),
+// ── СОЛНЕЧНЫЙ ДОМОВОЙ ────────────────────────────────────────────────────────
+P(280,"Другое","Солн. домовой","Солн. домовой 800W","Солнечный домовой 800W 6500K",42.00,"800W","6500K",[["Тип","Солнечный домовой"],["Мощность","800W"],["CCT","6500K"]]),
+P(281,"Другое","Солн. домовой","Солн. домовой 600W","Солнечный домовой 600W 6500K",34.00,"600W","6500K",[["Тип","Солнечный домовой"],["Мощность","600W"],["CCT","6500K"]]),
+// ── ДРУГОЕ ───────────────────────────────────────────────────────────────────
+P(282,"Другое","Другое","Тест. оборудование","Оборудование для тестирования освещения",6.00,"","",[["Тип","Тестовое оборудование"]]),
+P(283,"Другое","Другое","Стенд LED","Компактный стенд для представления LED",7.00,"","",[["Тип","Демонстрационный стенд"]]),
+P(284,"Другое","Другое","Куртка","Куртка для работника Beltums",0,"","",[["Тип","Рабочая одежда"]]),
+P(285,"Другое","Другое","Рабочая кепка","Рабочая кепка Beltums",0,"","",[["Тип","Аксессуар"]]),
+P(286,"Другое","Другое","Футболка","Футболка для работника Beltums",0,"","",[["Тип","Рабочая одежда"]]),
+P(287,"Другое","Другое","Тканевая сумка","Тканевая ручная сумка Beltums",0,"","",[["Тип","Сумка"]]),
+P(288,"Другое","Другое","Блокнот","Блокнот Beltums",0,"","",[["Тип","Канцелярия"]]),
+];
+
+// ── ЛОГИКА ────────────────────────────────────────────────
+let activeCat="Все",activeSub="Все",searchQuery="";
+
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    activeCat=this.dataset.cat;
+    activeSub="Все";
+    renderSubBar();
+    render();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input',function(){
+  searchQuery=this.value.toLowerCase();
+  document.getElementById('searchClear').style.display=searchQuery?'block':'none';
+  render();
+});
+
+function clearSearch(){
+  searchQuery="";
+  document.getElementById('searchInput').value="";
+  document.getElementById('searchClear').style.display='none';
+  render();
+}
+
+function resetAll(){
+  clearSearch();
+  activeCat="Все";activeSub="Все";
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.cat-btn[data-cat="Все"]').classList.add('active');
+  renderSubBar();render();
+}
+
+function renderSubBar(){
+  const bar=document.getElementById('subBar');
+  const subs=SUBS[activeCat]||[];
+  if(!subs.length){bar.innerHTML="";return;}
+  bar.innerHTML=subs.map(s=>`<button class="sub-pill${s===activeSub?' active':''}" data-sub="${s}">${s}</button>`).join('');
+  bar.querySelectorAll('.sub-pill').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      bar.querySelectorAll('.sub-pill').forEach(b=>b.classList.remove('active'));
+      this.classList.add('active');
+      activeSub=this.dataset.sub;
+      render();
+    });
+  });
+}
+
+function cctColor(c){
+  if(!c)return'#888';
+  const cu=c.toUpperCase();
+  if(cu.includes('3000'))return'#ffb347';
+  if(cu.includes('4000'))return'#cce8ff';
+  if(cu.includes('6000')||cu.includes('6500'))return'#a8d0ff';
+  if(cu.includes('7000')||cu.includes('10000'))return'#e0f0ff';
+  if(cu.includes('RGB'))return'#ff88cc';
+  return'#bbb';
+}
+
+function render(){
+  const list=PRODUCTS.filter(p=>{
+    const mC=activeCat==="Все"||p.cat===activeCat;
+    const mS=activeSub==="Все"||p.sub===activeSub;
+    const mQ=!searchQuery||
+      p.name.toLowerCase().includes(searchQuery)||
+      p.fullName.toLowerCase().includes(searchQuery)||
+      p.sub.toLowerCase().includes(searchQuery)||
+      p.cat.toLowerCase().includes(searchQuery)||
+      p.power.toLowerCase().includes(searchQuery)||
+      p.cct.toLowerCase().includes(searchQuery)||
+      p.specs.some(s=>s[1].toLowerCase().includes(searchQuery));
+    return mC&&mS&&mQ;
+  });
+  const grid=document.getElementById('cardsGrid');
+  if(!list.length){grid.innerHTML=`<div class="empty">Ничего не найдено</div>`;return;}
+  const total=PRODUCTS.length;
+  document.querySelector('.subtitle').textContent=`Beltums · ${total} позиций · показано ${list.length}`;
+  grid.innerHTML=list.map(p=>{
+    const cl=COLORS[p.sub]||["#1a1a28","#2a2a40"];
+    const iconHTML=getIconHTML(p.sub);
+    const priceStr=p.price>0?`$${p.price.toFixed(p.price<0.1?3:2)}`:"По запросу";
+    const cctStr=p.cct&&!p.cct.includes('/')
+      ?p.cct.split('+').map(x=>`<span class="cct-badge" style="color:${cctColor(x)}">${x}</span>`).join('')
+      :"";
+    return `<div class="card" data-id="${p.id}" onclick="openModal(${p.id})">
+      <div class="card-bg" style="background:linear-gradient(145deg,${cl[0]},${cl[1]})">
+        <img src="images/${p.id}.jpg" alt="" onerror="this.style.display='none'">
+        ${iconHTML}
+      </div>
+      <div class="card-foot">
+        <div class="card-sub">${p.cat} · ${p.sub}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-meta">
+          <span class="card-price">${priceStr}</span>
+          ${p.power?`<span class="card-power">${p.power}</span>`:""}
+        </div>
+        ${cctStr?`<div class="cct-row">${cctStr}</div>`:""}
+      </div>
+    </div>`;
+  }).join('');
+  // Восстанавливаем сохранённые фото после каждой перерисовки
+  restorePhotos();
+}
+
+// ── ТЕКУЩИЙ ОТКРЫТЫЙ ТОВАР ───────────────────────────────
+let currentProductId = null;
+
+function openModal(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  currentProductId = id;
+  const cl=COLORS[p.sub]||["#1a1a28","#2a2a40"];
+  const priceStr=p.price>0?`$${p.price.toFixed(p.price<0.1?3:2)}`:"По запросу";
+  const iconHTML=getIconHTML(p.sub);
+
+  function renderModal(savedPhoto){
+    let imgContent;
+    if(savedPhoto){
+      imgContent = `
+        <img src="${savedPhoto}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <span class="modal-img-saved">📷 Сохранено</span>`;
+    } else {
+      imgContent = `
+        <img src="images/${p.id}.jpg" alt="" onerror="this.style.display='none'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+        <div style="position:relative;z-index:1;font-size:90px;line-height:1;opacity:0.55">${iconHTML}</div>`;
+    }
+
+    document.getElementById('modalImg').innerHTML=`
+      <div style="width:100%;height:100%;background:linear-gradient(145deg,${cl[0]},${cl[1]});display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden">
+        ${imgContent}
+      </div>`;
+
+    const delBtn = document.getElementById('btnDelPhoto');
+    if(savedPhoto){
+      delBtn.classList.add('visible');
+      document.getElementById('btnAddPhoto').textContent = '🔄 Заменить фото';
+    } else {
+      delBtn.classList.remove('visible');
+      document.getElementById('btnAddPhoto').textContent = '+ Добавить фото';
+    }
+  }
+
+  // Сначала рендерим без фото (мгновенно), потом подгружаем из IndexedDB
+  renderModal(null);
+  openDB().then(db => new Promise((resolve, reject) => {
+    const req = db.transaction(DB_STORE,'readonly').objectStore(DB_STORE).get(id);
+    req.onsuccess = () => resolve(req.result ? req.result.base64 : null);
+    req.onerror = () => resolve(null);
+  })).then(savedPhoto => {
+    if(savedPhoto) renderModal(savedPhoto);
+  });
+
+  document.getElementById('modalCat').textContent=`${p.cat} · ${p.sub}`;
+  document.getElementById('modalName').textContent=p.fullName;
+  document.getElementById('modalPrice').textContent=priceStr;
+  const rows=[["Раздел",p.cat],["Подкатегория",p.sub],...(p.power?[["Мощность / размер",p.power]]:[]),...(p.cct?[["CCT / цвет",p.cct]]:[]),...p.specs];
+  document.getElementById('modalSpecs').innerHTML=rows.map(([k,v])=>`<li><span class="spec-key">${k}</span><span class="spec-val">${v}</span></li>`).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+// ── IndexedDB ─────────────────────────────────────────────
+const DB_NAME = 'beltums_photos';
+const DB_STORE = 'photos';
+let db = null;
+
+function openDB(){
+  return new Promise((resolve, reject) => {
+    if(db){ resolve(db); return; }
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => {
+      e.target.result.createObjectStore(DB_STORE, { keyPath: 'id' });
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(id, base64){
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).put({ id, base64 });
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+
+function dbDelete(id){
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readwrite');
+    tx.objectStore(DB_STORE).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  }));
+}
+
+function dbGetAll(){
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction(DB_STORE, 'readonly');
+    const req = tx.objectStore(DB_STORE).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  }));
+}
+
+// ── ЗАГРУЗКА ФОТО ────────────────────────────────────────
+function handlePhotoUpload(event){
+  const file = event.target.files[0];
+  if(!file || !currentProductId) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const base64 = e.target.result;
+    if(base64.length > 1400000){
+      compressAndSave(base64, currentProductId);
+    } else {
+      savePhoto(base64, currentProductId);
+    }
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function compressAndSave(base64, id){
+  const img = new Image();
+  img.onload = function(){
+    const canvas = document.createElement('canvas');
+    const maxSize = 800;
+    let w = img.width, h = img.height;
+    if(w > maxSize || h > maxSize){
+      if(w > h){ h = Math.round(h * maxSize / w); w = maxSize; }
+      else { w = Math.round(w * maxSize / h); h = maxSize; }
+    }
+    canvas.width = w; canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    const compressed = canvas.toDataURL('image/jpeg', 0.75);
+    savePhoto(compressed, id);
+  };
+  img.src = base64;
+}
+
+function savePhoto(base64, id){
+  dbPut(id, base64).then(() => {
+    updateCardPhoto(id, base64);
+    openModal(id);
+  }).catch(() => {
+    alert('Ошибка сохранения фото. Возможно, диск заполнен.');
+  });
+}
+
+function deletePhoto(){
+  if(!currentProductId) return;
+  if(!confirm('Удалить сохранённое фото?')) return;
+  dbDelete(currentProductId).then(() => {
+    updateCardPhoto(currentProductId, null);
+    openModal(currentProductId);
+  });
+}
+
+// Обновляем фото на карточке без перерисовки всей сетки
+function updateCardPhoto(id, base64){
+  const card = document.querySelector(`.card[data-id="${id}"]`);
+  if(!card) return;
+  const bg = card.querySelector('.card-bg');
+  if(!bg) return;
+  let savedImg = bg.querySelector('.saved-photo');
+  if(base64){
+    if(!savedImg){
+      savedImg = document.createElement('img');
+      savedImg.className = 'saved-photo';
+      savedImg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2';
+      bg.appendChild(savedImg);
+    }
+    savedImg.src = base64;
+  } else {
+    if(savedImg) savedImg.remove();
+  }
+}
+
+// При загрузке страницы — восстанавливаем все сохранённые фото
+function restorePhotos(){
+  dbGetAll().then(items => {
+    items.forEach(({ id, base64 }) => {
+      if(base64) updateCardPhoto(id, base64);
+    });
+  });
+}
+
+function closeModal(){
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function handleOverlayClick(e){
+  if(e.target===document.getElementById('modalOverlay'))closeModal();
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+renderSubBar();
+render();
+</script>
+</body>
+</html>
